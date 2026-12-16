@@ -19,13 +19,13 @@ export const POST = route(async (req: Request) => {
   try {
     form = await req.formData();
   } catch {
-    throw new HttpError(400, "Upload failed – the file didn't arrive.");
+    throw new HttpError(400, "Opplastingen feilet. Filen kom ikke frem.");
   }
   const file = form.get("file");
-  if (!(file instanceof File)) throw new HttpError(400, "No file received.");
+  if (!(file instanceof File)) throw new HttpError(400, "Fikk ingen fil.");
   const ext = TYPES[file.type];
-  if (!ext) throw new HttpError(400, "Use a JPEG, PNG, WebP or GIF image.");
-  if (file.size > MAX_IMAGE_BYTES) throw new HttpError(413, "That image is too big (max 5 MB).");
+  if (!ext) throw new HttpError(400, "Bruk et bilde i JPEG, PNG, WebP eller GIF.");
+  if (file.size > MAX_IMAGE_BYTES) throw new HttpError(413, "Bildet er for stort (maks 5 MB).");
 
   const session = await getSession();
   const path = `${session.id}/${randomUUID()}.${ext}`;
@@ -33,7 +33,7 @@ export const POST = route(async (req: Request) => {
   const { error } = await storage.upload(path, await file.arrayBuffer(), { contentType: file.type, upsert: false });
   if (error) {
     console.error("[upload]", error);
-    throw new HttpError(500, "Could not store the image. Has the 'aquavit-images' bucket been created (run the migrations)?");
+    throw new HttpError(500, "Klarte ikke å lagre bildet. Finnes lagringsbøtta «aquavit-images»? Kjør migreringene.");
   }
   return json({ url: storage.getPublicUrl(path).data.publicUrl });
 });

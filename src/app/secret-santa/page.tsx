@@ -74,7 +74,7 @@ function sameSet(a: WheelCandidate[], b: WheelCandidate[]) {
 }
 
 function time(iso: string | null) {
-  return iso ? new Date(iso).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : "";
+  return iso ? new Date(iso).toLocaleTimeString("nb-NO", { hour: "2-digit", minute: "2-digit" }) : "";
 }
 
 export default function SecretSantaPage() {
@@ -108,16 +108,16 @@ export default function SecretSantaPage() {
     });
 
   return (
-    <Shell live={live} title="Secret Santa">
+    <Shell live={live} title="Hemmelig nisse">
       {landed && shown ? <Confetti burstKey={`${shown.id}-${shown.status}`} /> : null}
       <div className="mx-auto grid max-w-[1500px] gap-8 px-4 pb-12 lg:grid-cols-[minmax(0,1.25fr)_minmax(320px,0.75fr)] lg:px-10">
         {/* ── Wheel ─────────────────────────────────────────────────── */}
         <section className="flex flex-col items-center">
           <h1 className="mb-2 text-center font-display text-[clamp(2rem,5vw,4rem)] uppercase leading-none">
-            Who draws <span className="text-gold">first?</span>
+            Hvem trekker <span className="text-gold">først?</span>
           </h1>
           <p className="mb-4 text-cream/60">
-            {eligible.length} {eligible.length === 1 ? "person" : "people"} on the wheel
+            {eligible.length} {eligible.length === 1 ? "person" : "personer"} på hjulet
           </p>
           <Wheel
             names={names}
@@ -131,42 +131,42 @@ export default function SecretSantaPage() {
         <section className="flex flex-col gap-6 lg:pt-16">
           <div className="min-h-40">
             {shown && spin.phase === "spinning" ? (
-              <p className="animate-pulse font-display text-4xl uppercase text-gold">Spinning…</p>
+              <p className="animate-pulse font-display text-4xl uppercase text-gold">Snurrer…</p>
             ) : landed && shown ? (
               <div className="animate-pop-in bg-gold p-5 text-night">
                 <p className="font-display text-sm uppercase tracking-widest">
-                  {shown.status === "confirmed" ? "It's official" : shown.candidates.length === 1 ? "No contest!" : "The wheel has spoken"}
+                  {shown.status === "confirmed" ? "Nå er det offisielt" : shown.candidates.length === 1 ? "Ingen å konkurrere mot!" : "Hjulet har talt"}
                 </p>
                 <p className="mt-1 font-display text-[clamp(2.5rem,6vw,5rem)] uppercase leading-none wrap-break-word">{shown.winnerName}</p>
-                <p className="mt-2 font-display text-lg uppercase">draws the first present 🎁</p>
+                <p className="mt-2 font-display text-lg uppercase">trekker den første pakken 🎁</p>
                 {shown.status === "pending" ? (
-                  <p className="mt-3 text-sm">{isAdmin ? "Confirm to make it official." : "Waiting for the elf in charge to confirm…"}</p>
+                  <p className="mt-3 text-sm">{isAdmin ? "Bekreft for å gjøre det offisielt." : "Venter på at sjefsnissen skal bekrefte…"}</p>
                 ) : null}
               </div>
             ) : lastConfirmed ? (
               <div className="bg-coal p-5">
-                <p className="text-sm uppercase tracking-wider text-cream/60">Last result</p>
+                <p className="text-sm uppercase tracking-wider text-cream/60">Forrige resultat</p>
                 <p className="font-display text-3xl uppercase text-gold">{lastConfirmed.winnerName}</p>
-                <p className="text-cream/70">drew first. The wheel has changed since – spin again if you dare.</p>
+                <p className="text-cream/70">trakk først. Hjulet har endret seg siden da, så bare snurr igjen hvis du tør.</p>
               </div>
             ) : (
-              <p className="font-display text-2xl uppercase text-cream/60">The wheel awaits…</p>
+              <p className="font-display text-2xl uppercase text-cream/60">Hjulet venter…</p>
             )}
           </div>
 
           {isAdmin ? (
             <div className="flex flex-col gap-3 border-2 border-gold/40 p-4">
-              <p className="font-display text-sm uppercase tracking-widest text-gold">Admin controls</p>
+              <p className="font-display text-sm uppercase tracking-widest text-gold">Adminpanel</p>
               {eligible.length === 0 ? (
                 <p className="text-cream/70">
-                  Nobody is eligible yet. Tick people under{" "}
+                  Ingen er med ennå. Kryss av folk under{" "}
                   <Link href="/admin?tab=santa" className="text-gold underline">
-                    Admin → Secret Santa
+                    Admin → Hemmelig nisse
                   </Link>
                   .
                 </p>
               ) : null}
-              {eligible.length === 1 ? <p className="text-cream/70">Only one person on the wheel – a short contest.</p> : null}
+              {eligible.length === 1 ? <p className="text-cream/70">Bare én person på hjulet. Det blir en kort konkurranse.</p> : null}
               <div className="flex flex-wrap gap-3">
                 {!pending ? (
                   <Button
@@ -176,7 +176,7 @@ export default function SecretSantaPage() {
                     busy={busy === "spin"}
                     onClick={() => act("spin", "santa.spin")}
                   >
-                    🎡 Spin!
+                    🎡 Snurr!
                   </Button>
                 ) : null}
                 {pending && landed ? (
@@ -191,15 +191,15 @@ export default function SecretSantaPage() {
                         })
                       }
                     >
-                      ✓ Confirm {pending.winnerName}
+                      ✓ Bekreft {pending.winnerName}
                     </Button>
                     <ConfirmButton
                       size="lg"
-                      confirmLabel="Discard result"
+                      confirmLabel="Forkast resultatet"
                       busy={busy === "discard"}
                       onConfirm={() => act("discard", "santa.discard", { drawId: pending.id })}
                     >
-                      ↺ Discard & respin
+                      ↺ Forkast og snurr på nytt
                     </ConfirmButton>
                   </>
                 ) : null}
@@ -208,18 +208,18 @@ export default function SecretSantaPage() {
             </div>
           ) : (
             <p className="text-sm text-cream/50">
-              Running the show?{" "}
+              Er det du som styrer?{" "}
               <Link href="/admin" className="text-gold underline">
-                Log in as admin
+                Logg inn som admin
               </Link>{" "}
-              to spin.
+              for å snurre hjulet.
             </p>
           )}
 
           <div>
-            <h2 className="mb-2 font-display text-sm uppercase tracking-widest text-cream/60">On the wheel</h2>
+            <h2 className="mb-2 font-display text-sm uppercase tracking-widest text-cream/60">På hjulet</h2>
             <div className="flex flex-wrap gap-1.5">
-              {eligible.length === 0 ? <span className="text-cream/50">Nobody yet.</span> : null}
+              {eligible.length === 0 ? <span className="text-cream/50">Ingen ennå.</span> : null}
               {eligible.map((e) => (
                 <Tag key={e.id} tone="dim" className="text-sm normal-case">
                   {e.name}
@@ -229,16 +229,16 @@ export default function SecretSantaPage() {
           </div>
 
           <div>
-            <h2 className="mb-2 font-display text-sm uppercase tracking-widest text-cream/60">Draw history</h2>
+            <h2 className="mb-2 font-display text-sm uppercase tracking-widest text-cream/60">Tidligere trekninger</h2>
             {history.length === 0 ? (
-              <p className="text-cream/50">No draws yet.</p>
+              <p className="text-cream/50">Ingen trekninger ennå.</p>
             ) : (
               <ol className="flex flex-col gap-1">
                 {history.map((d) => (
                   <li key={d.id} className={`flex items-center justify-between gap-3 px-3 py-2 ${d.status === "confirmed" ? "bg-coal" : "bg-coal/40 text-cream/40"}`}>
                     <span className={d.status === "discarded" ? "line-through" : "font-display uppercase"}>{d.winnerName}</span>
                     <span className="text-xs uppercase tracking-wider">
-                      {d.status === "confirmed" ? "✓ confirmed" : "discarded"} {time(d.decidedAt)}
+                      {d.status === "confirmed" ? "✓ bekreftet" : "forkastet"} {time(d.decidedAt)}
                     </span>
                   </li>
                 ))}
@@ -248,7 +248,7 @@ export default function SecretSantaPage() {
 
           {!isAdmin ? null : (
             <Link href="/admin?tab=santa" className={buttonClass("ghost", "sm", "self-start")}>
-              Manage participants
+              Administrer deltakere
             </Link>
           )}
         </section>

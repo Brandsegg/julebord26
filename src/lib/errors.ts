@@ -11,27 +11,27 @@ export class HttpError extends Error {
 
 /** Codes raised by the SQL functions in supabase/migrations, mapped to user-facing text. */
 const DB_ERRORS: Record<string, [number, string]> = {
-  SESSION_NOT_FOUND: [500, "The party session is missing. Ask the admin to check the setup."],
-  REGISTRATION_CLOSED: [409, "Registration is closed. Ask the admin to add you."],
-  DEVICE_ALREADY_REGISTERED: [409, "This phone is already registered as someone else."],
-  ATTENDEE_NOT_AVAILABLE: [409, "That name has already been claimed by another phone."],
-  INVALID_SCORE: [400, "Pick a score from 1 to 10."],
-  NOT_REGISTERED: [403, "This phone isn't registered. Join the tasting first."],
-  AQUAVIT_NOT_FOUND: [404, "That aquavit no longer exists."],
-  ROUND_NOT_OPEN: [409, "This round is closed – no more votes, sorry!"],
-  TASTING_NOT_IN_PROGRESS: [409, "The tasting hasn't been started (or is already finished)."],
-  ROUND_ALREADY_OPEN: [409, "Another round is already open. Close it first."],
-  NO_ROUNDS_LEFT: [409, "All aquavits have been tasted."],
-  ROUND_NOT_AVAILABLE: [409, "That round can't be opened in its current state."],
+  SESSION_NOT_FOUND: [500, "Festen finnes ikke i databasen. Be admin sjekke oppsettet."],
+  REGISTRATION_CLOSED: [409, "Påmeldingen er stengt. Be admin om å legge deg til."],
+  DEVICE_ALREADY_REGISTERED: [409, "Denne mobilen er allerede registrert på noen andre."],
+  ATTENDEE_NOT_AVAILABLE: [409, "Det navnet er allerede tatt av en annen mobil."],
+  INVALID_SCORE: [400, "Velg en karakter fra 1 til 10."],
+  NOT_REGISTERED: [403, "Denne mobilen er ikke påmeldt. Bli med på smakingen først."],
+  AQUAVIT_NOT_FOUND: [404, "Den akevitten finnes ikke lenger."],
+  ROUND_NOT_OPEN: [409, "Runden er stengt, så det går ikke an å stemme mer. Beklager!"],
+  TASTING_NOT_IN_PROGRESS: [409, "Smakingen har ikke startet (eller er allerede ferdig)."],
+  ROUND_ALREADY_OPEN: [409, "En annen runde er allerede åpen. Steng den først."],
+  NO_ROUNDS_LEFT: [409, "Alle akevittene er smakt."],
+  ROUND_NOT_AVAILABLE: [409, "Den runden kan ikke åpnes akkurat nå."],
 };
 
 /** Unique constraints → messages. */
 const CONSTRAINTS: Record<string, [number, string]> = {
-  attendees_name_unique: [409, "Someone already has that name. Add an initial or a nickname!"],
-  attendees_device_unique: [409, "This phone is already registered."],
-  aquavits_one_open_round: [409, "Another round is already open. Close it first."],
-  secret_santa_one_pending: [409, "A spin is already waiting for confirmation."],
-  ratings_one_per_attendee: [409, "You've already rated this one – try again to update it."],
+  attendees_name_unique: [409, "Noen har allerede det navnet. Legg til en forbokstav eller et kallenavn!"],
+  attendees_device_unique: [409, "Denne mobilen er allerede påmeldt."],
+  aquavits_one_open_round: [409, "En annen runde er allerede åpen. Steng den først."],
+  secret_santa_one_pending: [409, "Et spinn venter allerede på å bli bekreftet."],
+  ratings_one_per_attendee: [409, "Du har allerede gitt karakter til denne. Prøv igjen for å oppdatere den."],
 };
 
 interface PgLikeError {
@@ -41,7 +41,7 @@ interface PgLikeError {
 }
 
 /** Convert a Supabase/PostgREST error into an HttpError with a friendly message. */
-export function dbError(err: PgLikeError, fallback = "Database error – please try again."): HttpError {
+export function dbError(err: PgLikeError, fallback = "Noe gikk galt med databasen. Prøv igjen."): HttpError {
   const msg = err.message ?? "";
   for (const [code, [status, text]] of Object.entries(DB_ERRORS)) {
     if (msg === code || msg.startsWith(`${code}`)) return new HttpError(status, text);
@@ -50,9 +50,9 @@ export function dbError(err: PgLikeError, fallback = "Database error – please 
     for (const [name, [status, text]] of Object.entries(CONSTRAINTS)) {
       if (msg.includes(name) || err.details?.includes(name)) return new HttpError(status, text);
     }
-    return new HttpError(409, "That already exists.");
+    return new HttpError(409, "Det finnes allerede.");
   }
-  if (err.code === "23514" || err.code === "22001") return new HttpError(400, "Some of the input is invalid or too long.");
+  if (err.code === "23514" || err.code === "22001") return new HttpError(400, "Noe av det du skrev er ugyldig eller for langt.");
   console.error("[db]", err);
   return new HttpError(500, fallback);
 }
@@ -78,7 +78,7 @@ export function route<A extends unknown[]>(fn: (...args: A) => Promise<Response>
     } catch (e) {
       if (e instanceof HttpError) return json({ error: e.message }, { status: e.status });
       console.error("[api]", e);
-      return json({ error: "Something went wrong on the server. Please try again." }, { status: 500 });
+      return json({ error: "Noe gikk galt på serveren. Prøv igjen." }, { status: 500 });
     }
   };
 }
@@ -89,6 +89,6 @@ export async function readJson<T = Record<string, unknown>>(req: Request): Promi
     if (!body || typeof body !== "object") throw new Error();
     return body as T;
   } catch {
-    throw new HttpError(400, "Invalid request body.");
+    throw new HttpError(400, "Ugyldig forespørsel.");
   }
 }

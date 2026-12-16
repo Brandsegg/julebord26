@@ -55,7 +55,7 @@ describe("computeAwards", () => {
     expect(get("most-popular")?.winners).toEqual(["Linie"]);
     expect(get("worst-rated")?.winners).toEqual(["Gilde"]);
     expect(get("most-controversial")?.winners).toEqual(["Løiten"]);
-    expect(get("most-controversial")?.detail).toContain("1–10");
+    expect(get("most-controversial")?.detail).toContain("fra 1 til 10");
   });
 
   it("lists every tied winner", () => {
@@ -86,10 +86,10 @@ describe("computeAwards", () => {
     const get = (k: string) => awards.find((a) => a.key === k)!;
     expect(get("most-generous").winners).toEqual(["Ann"]);
     expect(get("harshest-critic").winners).toEqual(["Dan"]);
-    expect(get("biggest-disagreement").winners).toEqual(["Ann & Dan"]);
-    expect(get("biggest-disagreement").value).toBe("5.0 pts apart");
-    expect(get("taste-twins").winners).toEqual(["Bob & Cat"]);
-    expect(get("taste-twins").value).toBe("0.0 pts apart");
+    expect(get("biggest-disagreement").winners).toEqual(["Ann og Dan"]);
+    expect(get("biggest-disagreement").value).toBe("5,0 poeng fra hverandre");
+    expect(get("taste-twins").winners).toEqual(["Bob og Cat"]);
+    expect(get("taste-twins").value).toBe("0,0 poeng fra hverandre");
   });
 
   it("requires enough raters before naming generous/harsh", () => {
@@ -106,7 +106,7 @@ describe("computeAwards", () => {
     ];
     const chat = computeAwards(people, aq, ratings).find((a) => a.key === "chatterbox");
     expect(chat?.winners).toEqual(["Ann"]);
-    expect(chat?.value).toBe("2 comments");
+    expect(chat?.value).toBe("2 kommentarer");
   });
 
   it("ignores ratings that reference unknown attendees or aquavits", () => {

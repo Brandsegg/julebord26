@@ -9,21 +9,22 @@ import { getDeviceId } from "@/lib/client/device";
 import { play } from "@/lib/client/sound";
 import { useMe } from "@/lib/client/useMe";
 import { useParty } from "@/lib/client/useParty";
+import { dec } from "@/lib/format";
 import { MAX_COMMENT } from "@/lib/limits";
 import type { AquavitDTO, MyRating } from "@/lib/types";
 
 const SCORE_LABELS = [
   "",
-  "Paint thinner",
-  "Grandma's cough syrup",
-  "Regret in a glass",
-  "Meh, with dill",
-  "Perfectly mid",
-  "Decent drop",
-  "Now we're talking",
-  "Skål-worthy",
-  "Liquid Christmas",
-  "Marry me",
+  "Malingstynner",
+  "Bestemors hostesaft",
+  "Anger på glass",
+  "Tja, med dill",
+  "Midt på treet",
+  "Helt grei dram",
+  "Nå snakker vi",
+  "Verdt en skål",
+  "Flytende jul",
+  "Gift deg med meg",
 ];
 
 interface Draft {
@@ -37,7 +38,7 @@ function AquavitCard({ aquavit, total }: { aquavit: AquavitDTO; total: number })
   return (
     <div className="bg-pine p-5">
       <p className="font-display text-xs uppercase tracking-widest text-gold">
-        Aquavit {aquavit.position} of {total}
+        Akevitt {aquavit.position} av {total}
       </p>
       <h1 className="mt-1 font-display text-[clamp(2rem,9vw,3rem)] uppercase leading-none wrap-break-word">{aquavit.name}</h1>
       {aquavit.imageUrl ? (
@@ -53,7 +54,7 @@ function MyScores({ aquavits, ratings }: { aquavits: AquavitDTO[]; ratings: MyRa
   if (tasted.length === 0) return null;
   return (
     <div>
-      <h2 className="mb-2 font-display text-sm uppercase tracking-widest text-cream/60">My scores</h2>
+      <h2 className="mb-2 font-display text-sm uppercase tracking-widest text-cream/60">Mine karakterer</h2>
       <ul className="flex flex-col gap-1">
         {tasted.map((a) => {
           const r = ratings.find((x) => x.aquavitId === a.id);
@@ -63,7 +64,7 @@ function MyScores({ aquavits, ratings }: { aquavits: AquavitDTO[]; ratings: MyRa
               <span className="shrink-0 font-display tabular-nums">
                 {r ? <span className="text-gold">{r.score}</span> : <span className="text-cream/40">–</span>}
                 {a.roundStatus === "closed" && a.average !== null ? (
-                  <span className="ml-2 text-xs text-cream/50">room {a.average.toFixed(1)}</span>
+                  <span className="ml-2 text-xs text-cream/50">snitt {dec(a.average)}</span>
                 ) : null}
               </span>
             </li>
@@ -95,17 +96,17 @@ export default function VotePage() {
 
   if (!state || !me) {
     const err = loadError ?? meError;
-    return <Shell live={live} back={{ href: "/tasting", label: "Tasting" }}>{err ? <div className="mx-auto max-w-xl p-6"><ErrorNote>{err}</ErrorNote></div> : <Loading />}</Shell>;
+    return <Shell live={live} back={{ href: "/tasting", label: "Smaking" }}>{err ? <div className="mx-auto max-w-xl p-6"><ErrorNote>{err}</ErrorNote></div> : <Loading />}</Shell>;
   }
 
   if (!me.attendee) {
     return (
-      <Shell live={live} back={{ href: "/tasting", label: "Tasting" }}>
+      <Shell live={live} back={{ href: "/tasting", label: "Smaking" }}>
         <div className="mx-auto flex max-w-lg flex-col gap-5 px-5 pt-6">
-          <h1 className="font-display text-5xl uppercase leading-none">Who&apos;s this?</h1>
-          <p className="text-cream/75">This phone isn&apos;t registered for the tasting yet.</p>
+          <h1 className="font-display text-5xl uppercase leading-none">Hvem er du?</h1>
+          <p className="text-cream/75">Denne mobilen er ikke påmeldt smakingen ennå.</p>
           <Link href="/tasting/join" className={buttonClass("gold", "xl")}>
-            Join the tasting →
+            Bli med på smakingen →
           </Link>
         </div>
       </Shell>
@@ -145,16 +146,16 @@ export default function VotePage() {
   };
 
   return (
-    <Shell live={live} back={{ href: "/tasting", label: "Tasting" }} title={`Hi, ${me.attendee.name}`}>
+    <Shell live={live} back={{ href: "/tasting", label: "Smaking" }} title={`Hei, ${me.attendee.name}`}>
       <div className="mx-auto flex max-w-lg flex-col gap-6 px-4 pt-2 pb-16">
         {state.session.tastingStatus === "setup" ? (
           <div className="bg-coal p-6 text-center">
             <p className="animate-wobble text-6xl">🥃</p>
-            <h1 className="mt-3 font-display text-3xl uppercase">You&apos;re in, {me.attendee.name}!</h1>
+            <h1 className="mt-3 font-display text-3xl uppercase">Du er med, {me.attendee.name}!</h1>
             <p className="mt-2 text-cream/70">
-              Keep this page open. The first aquavit appears here as soon as the admin starts the tasting.
+              La denne siden være åpen. Den første akevitten dukker opp her så snart admin starter smakingen.
             </p>
-            <p className="mt-4 text-sm text-cream/50">{state.attendees.length} tasters registered</p>
+            <p className="mt-4 text-sm text-cream/50">{state.attendees.length} påmeldt</p>
           </div>
         ) : open ? (
           <>
@@ -162,10 +163,10 @@ export default function VotePage() {
 
             <div>
               <div className="mb-2 flex items-baseline justify-between">
-                <span className="font-display text-sm uppercase tracking-widest text-cream/60">Your score</span>
-                <span className="font-display text-lg uppercase text-gold">{form.score ? SCORE_LABELS[form.score] : "Pick one"}</span>
+                <span className="font-display text-sm uppercase tracking-widest text-cream/60">Din karakter</span>
+                <span className="font-display text-lg uppercase text-gold">{form.score ? SCORE_LABELS[form.score] : "Velg en"}</span>
               </div>
-              <div className="grid grid-cols-5 gap-2" role="radiogroup" aria-label="Score from 1 to 10">
+              <div className="grid grid-cols-5 gap-2" role="radiogroup" aria-label="Karakter fra 1 til 10">
                 {Array.from({ length: 10 }, (_, i) => i + 1).map((s) => (
                   <button
                     key={s}
@@ -182,71 +183,71 @@ export default function VotePage() {
                 ))}
               </div>
               <div className="mt-1 flex justify-between text-xs uppercase tracking-wider text-cream/50">
-                <span>1 = Terrible</span>
-                <span>10 = Excellent</span>
+                <span>1 = Forferdelig</span>
+                <span>10 = Fantastisk</span>
               </div>
             </div>
 
             <label className="flex flex-col gap-2">
-              <span className="font-display text-sm uppercase tracking-widest text-cream/60">Comment (optional)</span>
+              <span className="font-display text-sm uppercase tracking-widest text-cream/60">Kommentar (valgfritt)</span>
               <textarea
                 value={form.comment}
                 onChange={(e) => edit({ comment: e.target.value.slice(0, MAX_COMMENT) })}
                 rows={3}
-                placeholder="Tasting notes, insults, poetry…"
+                placeholder="Smaksnotater, fornærmelser, poesi…"
                 className="w-full border-2 border-cream/20 bg-night px-3 py-2 text-lg text-cream placeholder:text-cream/30 focus:border-gold focus:outline-none"
               />
               <span className="self-end text-xs text-cream/40">
-                {form.comment.length}/{MAX_COMMENT} · revealed after the round closes
+                {form.comment.length}/{MAX_COMMENT} · vises når runden er over
               </span>
             </label>
 
             <ErrorNote onClose={() => setError(null)}>{error}</ErrorNote>
 
             <Button size="xl" onClick={submit} busy={busy === "rate"} disabled={form.score === null || (!!saved && !changed)}>
-              {saved ? (changed ? "Update my score" : "Saved ✓") : "Submit score"}
+              {saved ? (changed ? "Oppdater karakteren" : "Lagret ✓") : "Send inn"}
             </Button>
 
             <p className={`text-center ${saved ? "text-holly" : "text-cream/60"}`}>
               {saved ? (
                 <>
                   {savedFlash === open.id ? <span className="animate-pop-in inline-block">🎉 </span> : null}
-                  Submitted: <strong className="text-gold">{saved.score}</strong>. You can change it until the round closes.
+                  Du ga <strong className="text-gold">{saved.score}</strong>. Du kan endre det helt til runden stenges.
                 </>
               ) : (
-                "Not submitted yet."
+                "Ikke sendt inn ennå."
               )}
             </p>
           </>
         ) : state.session.tastingStatus === "in_progress" ? (
           <div className="flex flex-col gap-4">
-            {missedVote ? <ErrorNote>Too late – that round closed before your score was saved. Skål anyway!</ErrorNote> : null}
+            {missedVote ? <ErrorNote>For sent. Runden ble stengt før karakteren din ble lagret. Skål likevel!</ErrorNote> : null}
             {lastClosed ? (
               <div className="bg-coal p-5">
-                <Tag tone="wine">Round closed</Tag>
+                <Tag tone="wine">Runden er stengt</Tag>
                 <p className="mt-2 font-display text-3xl uppercase">{lastClosed.name}</p>
                 <p className="mt-1 text-cream/75">
-                  Room average{" "}
-                  <strong className="font-display text-2xl text-gold">{lastClosed.average !== null ? lastClosed.average.toFixed(1) : "–"}</strong> from{" "}
-                  {lastClosed.ratingCount} votes.
+                  Snittet ble{" "}
+                  <strong className="font-display text-2xl text-gold">{lastClosed.average !== null ? dec(lastClosed.average) : "–"}</strong> med{" "}
+                  {lastClosed.ratingCount} {lastClosed.ratingCount === 1 ? "stemme" : "stemmer"}.
                 </p>
                 {(() => {
                   const mine = me.ratings.find((r) => r.aquavitId === lastClosed.id);
-                  return <p className="text-cream/75">You gave it {mine ? <strong className="text-gold">{mine.score}</strong> : "nothing"}.</p>;
+                  return <p className="text-cream/75">{mine ? <>Du ga <strong className="text-gold">{mine.score}</strong>.</> : "Du stemte ikke på denne."}</p>;
                 })()}
               </div>
             ) : null}
             <div className="p-6 text-center">
               <p className="animate-wobble text-5xl">⏳</p>
-              <p className="mt-2 font-display text-2xl uppercase">{lastClosed ? "Next aquavit coming up…" : "Get your glass ready…"}</p>
-              <p className="text-cream/60">This page updates by itself.</p>
+              <p className="mt-2 font-display text-2xl uppercase">{lastClosed ? "Neste akevitt kommer snart…" : "Gjør klar glasset…"}</p>
+              <p className="text-cream/60">Siden oppdaterer seg selv.</p>
             </div>
           </div>
         ) : (
           <div className="flex flex-col gap-4">
             <div className="bg-gold p-5 text-night">
-              <p className="font-display text-sm uppercase tracking-widest">That&apos;s a wrap</p>
-              <p className="font-display text-4xl uppercase leading-none">Look at the big screen! 📺</p>
+              <p className="font-display text-sm uppercase tracking-widest">Det var det</p>
+              <p className="font-display text-4xl uppercase leading-none">Se på storskjermen! 📺</p>
             </div>
             {state.results ? <Leaderboard entries={state.results.leaderboard} /> : null}
           </div>

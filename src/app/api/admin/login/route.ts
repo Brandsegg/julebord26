@@ -12,7 +12,7 @@ async function countFailures(sinceIso: string, ip?: string): Promise<number> {
     .gte("attempted_at", sinceIso);
   if (ip) q = q.eq("ip", ip);
   const { count, error } = await q;
-  if (error) throw new HttpError(500, "Could not check login attempts. Is the database reachable?");
+  if (error) throw new HttpError(500, "Klarte ikke å sjekke innloggingsforsøk. Får serveren kontakt med databasen?");
   return count ?? 0;
 }
 
@@ -28,11 +28,11 @@ export const POST = route(async (req: Request) => {
 
   const [ipFailures, allFailures] = await Promise.all([countFailures(since, ip), countFailures(since)]);
   if (ipFailures >= PIN_LIMITS.maxFailuresPerIp || allFailures >= PIN_LIMITS.maxFailuresGlobal) {
-    throw new HttpError(429, `Too many wrong PINs. Take a sip and try again in ${PIN_LIMITS.windowMinutes} minutes.`);
+    throw new HttpError(429, `For mange feil PIN-koder. Ta en slurk og prøv igjen om ${PIN_LIMITS.windowMinutes} minutter.`);
   }
 
   const given = typeof pin === "string" ? pin.trim() : "";
-  if (!/^\d{4}$/.test(given)) throw new HttpError(400, "The PIN is 4 digits.");
+  if (!/^\d{4}$/.test(given)) throw new HttpError(400, "PIN-koden har fire siffer.");
 
   const ok = pinMatches(given, env.adminPin);
   await db().from("admin_login_attempts").insert({ ip, success: ok });
@@ -44,7 +44,7 @@ export const POST = route(async (req: Request) => {
 
   if (!ok) {
     const left = PIN_LIMITS.maxFailuresPerIp - ipFailures - 1;
-    throw new HttpError(401, left > 0 ? `Wrong PIN. ${left} ${left === 1 ? "try" : "tries"} left.` : "Wrong PIN. You're locked out for a bit.");
+    throw new HttpError(401, left > 0 ? `Feil PIN. ${left} forsøk igjen.` : "Feil PIN. Du er stengt ute en liten stund.");
   }
 
   const res = json({ ok: true });

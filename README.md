@@ -52,7 +52,7 @@ Stack: **Next.js 16 (App Router) · TypeScript · Tailwind CSS 4 · Supabase (Po
 **Something went wrong?**
 - A phone shows the wrong person, or someone cleared their browser: Attendees tab → **Unlink**. They can then reclaim their name on `/tasting/join`.
 - The TV looks stuck: it refreshes itself (Realtime plus polling), but reloading the page is always safe.
-- Resets (Settings tab, type `RESET`): **tasting**, **Secret Santa** and **everything** are independent.
+- Resets (Settings tab, type `NULLSTILL`): **tasting**, **Secret Santa** and **everything** are independent.
 
 ---
 

@@ -55,7 +55,7 @@ export function useParty() {
         setState(data);
         setError(null);
       } catch (e) {
-        setError(e instanceof Error && e.message !== "Failed to fetch" ? e.message : "Can't reach the server – retrying…");
+        setError(e instanceof Error && e.message !== "Failed to fetch" ? e.message : "Får ikke kontakt med serveren. Prøver igjen…");
       }
     };
     inFlight.current = (async () => {

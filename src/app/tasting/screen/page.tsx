@@ -10,6 +10,7 @@ import { QrCode, isLocalUrl, useAbsoluteUrl } from "@/components/QrCode";
 import { ErrorNote, Loading, Shell } from "@/components/ui";
 import { play } from "@/lib/client/sound";
 import { useParty } from "@/lib/client/useParty";
+import { dec } from "@/lib/format";
 import type { AquavitDTO, PartyState, Results } from "@/lib/types";
 
 // All sizes use vh/vw so the screen fills a TV/projector without scrolling.
@@ -24,14 +25,14 @@ function RegistrationView({ state }: { state: PartyState }) {
   return (
     <div className="grid h-full grid-cols-[1.3fr_1fr] items-center gap-[4vw] px-[4vw]">
       <div>
-        <Kicker>Christmas aquavit tasting</Kicker>
+        <Kicker>Julens akevittsmaking</Kicker>
         <h1 className="mt-[2vh] font-display text-[11vh] uppercase leading-[0.9]">
-          Scan to <span className="text-gold">join</span>
+          Skann for å <span className="text-gold">bli med</span>
         </h1>
-        <p className="mt-[2vh] text-[3vh] text-cream/75">Point your phone camera at the code. Enter your name. Done.</p>
+        <p className="mt-[2vh] text-[3vh] text-cream/75">Rett mobilkameraet mot koden og skriv inn navnet ditt. Ferdig.</p>
         <p className="mt-[4vh] font-display text-[14vh] leading-none text-gold tabular-nums">
           {state.attendees.length}
-          <span className="ml-[1vw] text-[4vh] text-cream">{state.attendees.length === 1 ? "taster" : "tasters"} in</span>
+          <span className="ml-[1vw] text-[4vh] text-cream">påmeldt</span>
         </p>
         <div className="mt-[2vh] flex max-h-[24vh] flex-wrap gap-[0.6vw] overflow-hidden">
           {state.attendees.map((a) => (
@@ -47,7 +48,7 @@ function RegistrationView({ state }: { state: PartyState }) {
         </div>
         {isLocalUrl(joinUrl) ? (
           <p className="mt-[1vh] max-w-[34vw] text-center text-[1.8vh] text-candy">
-            ⚠️ This QR points to localhost – phones can&apos;t reach it. Set NEXT_PUBLIC_SITE_URL or open the deployed URL.
+            ⚠️ Denne QR-koden peker til localhost, og den når ikke mobilene. Sett NEXT_PUBLIC_SITE_URL eller åpne den publiserte adressen.
           </p>
         ) : null}
       </div>
@@ -62,7 +63,7 @@ function WaitingView({ state, title, subtitle }: { state: PartyState; title: str
       <h1 className="font-display text-[9vh] uppercase leading-none">{title}</h1>
       <p className="text-[3.2vh] text-cream/75">{subtitle}</p>
       <p className="font-display text-[3vh] uppercase text-gold">
-        {state.attendees.length} tasters · {state.aquavits.length} aquavits
+        {state.attendees.length} smakere · {state.aquavits.length} akevitter
       </p>
     </div>
   );
@@ -87,7 +88,7 @@ function RoundView({ state, aquavit }: { state: PartyState; aquavit: AquavitDTO 
     <div className="grid h-full grid-cols-[1.15fr_1fr] gap-[4vw] px-[4vw] pb-[3vh]">
       <div className="flex min-w-0 flex-col justify-center">
         <Kicker tone="holly">
-          Aquavit {aquavit.position} of {state.aquavits.length} · now tasting
+          Akevitt {aquavit.position} av {state.aquavits.length} · smakes nå
         </Kicker>
         <h1 className="mt-[2vh] font-display text-[clamp(4vh,11vh,14vw)] uppercase leading-[0.88] wrap-break-word">{aquavit.name}</h1>
         <div className="mt-[3vh]">
@@ -98,7 +99,7 @@ function RoundView({ state, aquavit }: { state: PartyState; aquavit: AquavitDTO 
 
       <div className="flex min-w-0 flex-col justify-center gap-[3vh]">
         <div className="bg-coal p-[3vh]">
-          <p className="font-display text-[2.4vh] uppercase tracking-widest text-cream/60">Live average</p>
+          <p className="font-display text-[2.4vh] uppercase tracking-widest text-cream/60">Snittet akkurat nå</p>
           <p className="font-display leading-none text-gold">
             {aquavit.average === null ? (
               <span className="text-[20vh]">–</span>
@@ -111,7 +112,7 @@ function RoundView({ state, aquavit }: { state: PartyState; aquavit: AquavitDTO 
 
         <div>
           <div className="flex items-baseline justify-between font-display uppercase">
-            <span className="text-[2.6vh] text-cream/60">Votes</span>
+            <span className="text-[2.6vh] text-cream/60">Stemmer</span>
             <span className="text-[6vh] tabular-nums">
               {aquavit.ratingCount} <span className="text-cream/50">/ {total}</span>
             </span>
@@ -124,10 +125,10 @@ function RoundView({ state, aquavit }: { state: PartyState; aquavit: AquavitDTO 
         <div className="flex items-end justify-between gap-[2vw]">
           <div className="min-w-0">
             {waiting.length === 0 && total > 0 ? (
-              <p className="font-display text-[3.4vh] uppercase text-holly">Everyone has voted! 🎉</p>
+              <p className="font-display text-[3.4vh] uppercase text-holly">Alle har stemt! 🎉</p>
             ) : (
               <>
-                <p className="text-[2vh] uppercase tracking-widest text-cream/50">Still sipping</p>
+                <p className="text-[2vh] uppercase tracking-widest text-cream/50">Nipper fortsatt</p>
                 <div className="mt-[0.6vh] flex max-h-[14vh] flex-wrap gap-[0.5vw] overflow-hidden">
                   {waiting.map((a) => (
                     <span key={a.id} className="bg-wine/60 px-[0.6vw] py-[0.3vh] text-[2.2vh]">
@@ -140,7 +141,7 @@ function RoundView({ state, aquavit }: { state: PartyState; aquavit: AquavitDTO 
           </div>
           <div className="w-[12vh] shrink-0 text-center">
             <QrCode url={voteUrl} />
-            <p className="text-[1.4vh] uppercase text-cream/50">Lost your page?</p>
+            <p className="text-[1.4vh] uppercase text-cream/50">Mistet siden?</p>
           </div>
         </div>
       </div>
@@ -173,14 +174,14 @@ function ResultView({ state, aquavit }: { state: PartyState; aquavit: AquavitDTO
   return (
     <div className="grid h-full grid-cols-[1fr_1.25fr] gap-[4vw] px-[4vw] pb-[3vh]">
       <div className="flex min-w-0 flex-col justify-center">
-        <Kicker tone="candy">Round {aquavit.position} · results</Kicker>
+        <Kicker tone="candy">Runde {aquavit.position} · resultat</Kicker>
         <h1 className="mt-[2vh] font-display text-[9vh] uppercase leading-[0.9] wrap-break-word">{aquavit.name}</h1>
         <p className="mt-[2vh] font-display leading-none text-gold">
-          <span className="text-[17vh] tabular-nums">{aquavit.average === null ? "–" : aquavit.average.toFixed(1)}</span>
+          <span className="text-[17vh] tabular-nums">{aquavit.average === null ? "–" : dec(aquavit.average)}</span>
           <span className="ml-[1vw] text-[4.5vh] text-cream/70">/ 10</span>
         </p>
         <p className="text-[2.6vh] text-cream/70">
-          from {aquavit.ratingCount} vote{aquavit.ratingCount === 1 ? "" : "s"}
+          fra {aquavit.ratingCount} {aquavit.ratingCount === 1 ? "stemme" : "stemmer"}
         </p>
         {aquavit.distribution ? (
           <div className="mt-[3vh]">
@@ -190,17 +191,17 @@ function ResultView({ state, aquavit }: { state: PartyState; aquavit: AquavitDTO
         <p className="mt-[3vh] font-display text-[2.8vh] uppercase text-cream/80">
           {next ? (
             <>
-              Next up: aquavit <span className="text-gold">{next.position}</span> of {state.aquavits.length}
+              Neste ut: akevitt <span className="text-gold">{next.position}</span> av {state.aquavits.length}
             </>
           ) : (
-            "That was the last one… the grand finale awaits!"
+            "Det var den siste. Nå venter den store finalen!"
           )}
         </p>
       </div>
       <div className="flex min-w-0 flex-col justify-center">
-        <p className="mb-[1.5vh] font-display text-[2.4vh] uppercase tracking-widest text-cream/60">What people said</p>
+        <p className="mb-[1.5vh] font-display text-[2.4vh] uppercase tracking-widest text-cream/60">Dette sa folk</p>
         {comments.length === 0 ? (
-          <p className="text-[3vh] text-cream/50">Nobody had anything to say. Speechless – or just thirsty.</p>
+          <p className="text-[3vh] text-cream/50">Ingen hadde noe å si. Målløse, eller bare tørste.</p>
         ) : (
           <div className={`max-h-[75vh] overflow-hidden ${dense ? "columns-2 gap-[1.5vw]" : "flex flex-col gap-[1.4vh]"}`}>
             {comments.map((c, i) => (
@@ -209,7 +210,7 @@ function ResultView({ state, aquavit }: { state: PartyState; aquavit: AquavitDTO
                 className={`mb-[1.4vh] break-inside-avoid animate-rise bg-coal ${dense ? "p-[1.2vh]" : "p-[1.8vh]"} ${i % 2 ? "rotate-[0.6deg]" : "-rotate-[0.6deg]"}`}
                 style={{ animationDelay: `${i * 90}ms` }}
               >
-                <blockquote className={dense ? "text-[2.1vh]" : "text-[3vh]"}>“{c.comment}”</blockquote>
+                <blockquote className={dense ? "text-[2.1vh]" : "text-[3vh]"}>«{c.comment}»</blockquote>
                 <figcaption className={`mt-[0.6vh] font-display uppercase text-gold ${dense ? "text-[1.6vh]" : "text-[2vh]"}`}>
                   {c.attendeeName} · {c.score}/10
                 </figcaption>
@@ -258,25 +259,25 @@ function FinaleView({ results, witnessed }: { results: Results; witnessed: boole
       {done && winner && winner.average !== null ? <Confetti burstKey={`finale-${run}`} count={140} /> : null}
       <div className="flex items-end justify-between gap-[2vw]">
         <div>
-          <Kicker>The results are in</Kicker>
+          <Kicker>Resultatene er klare</Kicker>
           <h1 className="mt-[1vh] font-display text-[7.5vh] uppercase leading-none">
             {slide === "board" ? (
               <>
-                Final <span className="text-gold">leaderboard</span>
+                Endelig <span className="text-gold">toppliste</span>
               </>
             ) : (
               <>
-                Awards <span className="text-candy">&amp; shame</span>
+                Priser <span className="text-candy">og skam</span>
               </>
             )}
           </h1>
         </div>
         <div className="flex gap-[0.6vw] text-[1.8vh] uppercase">
           <button type="button" onClick={() => setSlide("board")} className={`px-[0.8vw] py-[0.5vh] ${slide === "board" ? "bg-gold text-night" : "bg-coal"}`}>
-            Leaderboard
+            Toppliste
           </button>
           <button type="button" onClick={() => setSlide("awards")} className={`px-[0.8vw] py-[0.5vh] ${slide === "awards" ? "bg-gold text-night" : "bg-coal"}`}>
-            Awards
+            Priser
           </button>
           <button
             type="button"
@@ -287,7 +288,7 @@ function FinaleView({ results, witnessed }: { results: Results; witnessed: boole
             }}
             className="bg-coal px-[0.8vw] py-[0.5vh]"
           >
-            ↺ Replay
+            ↺ Spill av igjen
           </button>
         </div>
       </div>
@@ -300,9 +301,9 @@ function FinaleView({ results, witnessed }: { results: Results; witnessed: boole
       </div>
       {slide === "board" && done ? (
         <p className="mt-[1vh] text-[1.8vh] text-cream/50">
-          {results.overall.ratingCount} ratings from {results.overall.raterCount} tasters · overall average{" "}
-          {results.overall.average !== null ? results.overall.average.toFixed(2) : "–"}
-          {results.leaderboard.some((e) => e.tied) ? " · “=” means tied on average" : ""}
+          {results.overall.ratingCount} karakterer fra {results.overall.raterCount} smakere · snitt totalt{" "}
+          {results.overall.average !== null ? dec(results.overall.average, 2) : "–"}
+          {results.leaderboard.some((e) => e.tied) ? " · «=» betyr delt plass" : ""}
         </p>
       ) : null}
     </div>
@@ -361,7 +362,7 @@ export default function ScreenPage() {
       body = s.registrationOpen ? (
         <RegistrationView state={state} />
       ) : (
-        <WaitingView state={state} title="Registration closed" subtitle="Glasses at the ready. The first aquavit is coming up shortly." />
+        <WaitingView state={state} title="Påmeldingen er stengt" subtitle="Gjør klar glassene. Den første akevitten kommer straks." />
       );
     } else if (s.tastingStatus === "in_progress") {
       body = open ? (
@@ -369,7 +370,7 @@ export default function ScreenPage() {
       ) : lastClosed ? (
         <ResultView key={lastClosed.id} state={state} aquavit={lastClosed} />
       ) : (
-        <WaitingView state={state} title={`Aquavit 1 of ${state.aquavits.length}`} subtitle="Coming up. Get your glasses ready!" />
+        <WaitingView state={state} title={`Akevitt 1 av ${state.aquavits.length}`} subtitle="Kommer straks. Gjør klar glassene!" />
       );
     } else if (state.results) {
       body = <FinaleView results={state.results} witnessed={finaleWitnessed} />;
@@ -379,10 +380,10 @@ export default function ScreenPage() {
   }
 
   return (
-    <Shell live={live} title="Christmas aquavit tasting" back={{ href: "/tasting", label: "Exit" }} className="h-[calc(100dvh-3.5rem)]">
+    <Shell live={live} title="Julens akevittsmaking" back={{ href: "/tasting", label: "Avslutt" }} className="h-[calc(100dvh-3.5rem)]">
       {body}
       {sound.globalEnabled && !sound.localMuted && !sound.unlocked ? (
-        <p className="fixed bottom-3 left-3 z-30 bg-coal/90 px-3 py-1 text-xs uppercase tracking-wider text-cream/70">🔈 Click anywhere to enable sound</p>
+        <p className="fixed bottom-3 left-3 z-30 bg-coal/90 px-3 py-1 text-xs uppercase tracking-wider text-cream/70">🔈 Klikk hvor som helst for å slå på lyden</p>
       ) : null}
     </Shell>
   );

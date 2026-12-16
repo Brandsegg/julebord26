@@ -26,7 +26,7 @@ export function serverEnv(): ServerEnv {
   if (!/^\d{4}$/.test(adminPin)) missing.push("ADMIN_PIN (exactly 4 digits)");
   if (adminSecret.length < 16) missing.push("ADMIN_SESSION_SECRET (at least 16 characters)");
   if (missing.length) {
-    throw new HttpError(500, `Server configuration missing: ${missing.join(", ")}. See README.md.`);
+    throw new HttpError(500, `Serveroppsettet mangler: ${missing.join(", ")}. Se README.md.`);
   }
   cached = { supabaseUrl, serviceKey, adminPin, adminSecret, sessionSlug };
   return cached;

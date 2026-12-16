@@ -30,7 +30,7 @@ export function AwardCard({ award, index, big = false }: { award: Award; index: 
 
 export function AwardsGrid({ awards, big = false }: { awards: Award[]; big?: boolean }) {
   if (awards.length === 0) {
-    return <p className="text-cream/60">Not enough ratings yet to hand out awards without making things up.</p>;
+    return <p className="text-cream/60">Det er ikke nok karakterer ennå til å dele ut priser uten å finne på ting.</p>;
   }
   return (
     <div className={`grid gap-4 ${big ? "grid-cols-3 gap-[1.6vh]" : "sm:grid-cols-2"}`}>

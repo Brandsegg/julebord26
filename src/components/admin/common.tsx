@@ -37,7 +37,7 @@ export function useAdmin(refresh: () => Promise<void>) {
   return { ...a, act };
 }
 
-/** Destructive reset guarded by typing RESET (the server checks the word too). */
+/** Destructive reset guarded by typing NULLSTILL (the server checks the word too). */
 export function ResetBox({ title, description, action, refresh }: { title: string; description: string; action: string; refresh: () => Promise<void> }) {
   const [word, setWord] = useState("");
   const { busy, error, setError, act } = useAdmin(refresh);
@@ -49,17 +49,17 @@ export function ResetBox({ title, description, action, refresh }: { title: strin
         <input
           value={word}
           onChange={(e) => setWord(e.target.value)}
-          placeholder="Type RESET to confirm"
+          placeholder="Skriv NULLSTILL for å bekrefte"
           className={`${inputClass} max-w-56`}
           autoComplete="off"
-          aria-label={`Type RESET to confirm: ${title}`}
+          aria-label={`Skriv NULLSTILL for å bekrefte: ${title}`}
         />
         <Button
           variant="danger"
-          disabled={word !== "RESET"}
+          disabled={word.trim().toUpperCase() !== "NULLSTILL"}
           busy={busy === "reset"}
           onClick={() =>
-            act("reset", action, { confirm: "RESET" }).then((ok) => {
+            act("reset", action, { confirm: "NULLSTILL" }).then((ok) => {
               if (ok) {
                 setWord("");
                 play("drumroll");

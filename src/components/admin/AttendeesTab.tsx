@@ -25,10 +25,10 @@ function AttendeeRow({ a, refresh, started }: { a: AttendeeDTO; refresh: () => P
           >
             <input autoFocus value={name} maxLength={MAX_NAME_LENGTH + 10} onChange={(e) => setName(e.target.value)} className={`${inputClass} max-w-64`} />
             <Button type="submit" size="sm" busy={busy === "rename"}>
-              Save
+              Lagre
             </Button>
             <Button size="sm" variant="ghost" onClick={() => setEditing(false)}>
-              Cancel
+              Avbryt
             </Button>
           </form>
         ) : (
@@ -39,12 +39,12 @@ function AttendeeRow({ a, refresh, started }: { a: AttendeeDTO; refresh: () => P
               setEditing(true);
             }}
             className="flex-1 text-left text-lg hover:text-gold"
-            title="Rename"
+            title="Endre navn"
           >
             {a.name}
           </button>
         )}
-        {a.claimed ? <Tag tone="pine">📱 linked</Tag> : <Tag tone="dim">no phone</Tag>}
+        {a.claimed ? <Tag tone="pine">📱 koblet til</Tag> : <Tag tone="dim">ingen mobil</Tag>}
         <label className="flex cursor-pointer items-center gap-1.5 text-sm">
           <input
             type="checkbox"
@@ -53,16 +53,16 @@ function AttendeeRow({ a, refresh, started }: { a: AttendeeDTO; refresh: () => P
             onChange={(e) => void act("santa", "attendee.setSecretSanta", { id: a.id, value: e.target.checked })}
             className="h-5 w-5 accent-[#f2c14e]"
           />
-          🎁 Santa
+          🎁 Nisse
         </label>
         {a.claimed ? (
-          <ConfirmButton size="sm" confirmLabel="Unlink phone" busy={busy === "unlink"} onConfirm={() => void act("unlink", "attendee.unlink", { id: a.id })}>
-            Unlink
+          <ConfirmButton size="sm" confirmLabel="Koble fra mobilen" busy={busy === "unlink"} onConfirm={() => void act("unlink", "attendee.unlink", { id: a.id })}>
+            Koble fra
           </ConfirmButton>
         ) : null}
         <ConfirmButton
           size="sm"
-          confirmLabel={started ? "Remove + delete their ratings" : "Remove"}
+          confirmLabel={started ? "Fjern og slett karakterene" : "Fjern"}
           busy={busy === "remove"}
           onConfirm={() => void act("remove", "attendee.remove", { id: a.id })}
         >
@@ -94,41 +94,41 @@ export function AttendeesTab({ state, refresh }: TabProps) {
   return (
     <div className="flex flex-col gap-6">
       <Section
-        title="Registration"
-        aside={s.registrationOpen ? <Tag tone="pine">Open</Tag> : <Tag tone="wine">Locked</Tag>}
+        title="Påmelding"
+        aside={s.registrationOpen ? <Tag tone="pine">Åpen</Tag> : <Tag tone="wine">Låst</Tag>}
       >
         <p className="mb-3 text-cream/75">
-          {state.attendees.length} attendees · {state.attendees.filter((a) => a.claimed).length} with a phone linked.{" "}
+          {state.attendees.length} deltakere · {state.attendees.filter((a) => a.claimed).length} med mobil koblet til.{" "}
           {s.registrationOpen
-            ? "Guests can scan the QR code on the big screen and register themselves."
-            : "Guests can no longer register or rename themselves. Add late arrivals below – they can then pick their name on the join page."}
+            ? "Gjestene kan skanne QR-koden på storskjermen og melde seg på selv."
+            : "Gjestene kan ikke lenger melde seg på eller endre navn. Legg til de som kommer sent nedenfor, så kan de velge navnet sitt på påmeldingssiden."}
         </p>
         <div className="flex flex-wrap gap-3">
           {s.registrationOpen ? (
-            <ConfirmButton variant="wine" confirmLabel="Lock registration" busy={busy === "reg"} onConfirm={() => void act("reg", "registration.set", { open: false })}>
-              🔒 Lock registration
+            <ConfirmButton variant="wine" confirmLabel="Lås påmeldingen" busy={busy === "reg"} onConfirm={() => void act("reg", "registration.set", { open: false })}>
+              🔒 Lås påmeldingen
             </ConfirmButton>
           ) : (
             <Button variant="pine" disabled={started} busy={busy === "reg"} onClick={() => void act("reg", "registration.set", { open: true })}>
-              🔓 Reopen registration
+              🔓 Åpne påmeldingen igjen
             </Button>
           )}
           <Link href="/tasting/screen" className={buttonClass("ghost")}>
-            📺 Show QR on big screen
+            📺 Vis QR-koden på storskjermen
           </Link>
         </div>
-        {started && !s.registrationOpen ? <p className="mt-2 text-sm text-cream/50">Registration can&apos;t reopen after the tasting has started.</p> : null}
+        {started && !s.registrationOpen ? <p className="mt-2 text-sm text-cream/50">Påmeldingen kan ikke åpnes igjen etter at smakingen har startet.</p> : null}
       </Section>
 
-      <Section title="Add attendee">
+      <Section title="Legg til deltaker">
         <form onSubmit={add} className="flex flex-wrap items-center gap-3">
-          <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Name" maxLength={MAX_NAME_LENGTH + 10} className={`${inputClass} max-w-72`} />
+          <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Navn" maxLength={MAX_NAME_LENGTH + 10} className={`${inputClass} max-w-72`} />
           <label className="flex items-center gap-2 text-sm">
             <input type="checkbox" checked={santa} onChange={(e) => setSanta(e.target.checked)} className="h-5 w-5 accent-[#f2c14e]" />
-            Also in Secret Santa
+            Også med i hemmelig nisse
           </label>
           <Button type="submit" busy={busy === "add"} disabled={!name.trim()}>
-            + Add
+            + Legg til
           </Button>
         </form>
         <div className="mt-3">
@@ -136,9 +136,9 @@ export function AttendeesTab({ state, refresh }: TabProps) {
         </div>
       </Section>
 
-      <Section title={`Attendees (${state.attendees.length})`}>
+      <Section title={`Deltakere (${state.attendees.length})`}>
         {state.attendees.length === 0 ? (
-          <p className="text-cream/60">Nobody yet. Open the big screen so people can scan the QR code, or add them above.</p>
+          <p className="text-cream/60">Ingen ennå. Åpne storskjermen så folk kan skanne QR-koden, eller legg dem til over.</p>
         ) : (
           <ul className="flex flex-col gap-1.5">
             {state.attendees.map((a) => (
@@ -147,7 +147,7 @@ export function AttendeesTab({ state, refresh }: TabProps) {
           </ul>
         )}
         <p className="mt-3 text-xs text-cream/50">
-          Click a name to rename. &quot;Unlink&quot; frees the name so a new phone can claim it (e.g. someone cleared their browser).
+          Klikk på et navn for å endre det. «Koble fra» frigjør navnet, så en ny mobil kan ta det (for eksempel hvis noen har tømt nettleseren).
         </p>
       </Section>
     </div>

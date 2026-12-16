@@ -46,7 +46,7 @@ export function QrCode({ url, className = "", label }: { url: string; className?
     <figure className={`flex flex-col items-center gap-2 ${className}`}>
       <div
         role="img"
-        aria-label={label ?? `QR code for ${url}`}
+        aria-label={label ?? `QR-kode til ${url}`}
         className="aspect-square w-full bg-cream p-2 [&>svg]:block [&>svg]:h-full [&>svg]:w-full"
         dangerouslySetInnerHTML={{ __html: svg?.url === url ? svg.svg : "" }}
       />

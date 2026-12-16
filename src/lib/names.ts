@@ -16,9 +16,9 @@ export function nameKey(raw: string): string {
 
 /** Returns an error message, or null when the (normalized) name is acceptable. */
 export function validateName(name: string): string | null {
-  if (name.length === 0) return "Please enter a name.";
-  if (name.length > MAX_NAME_LENGTH) return `Keep it under ${MAX_NAME_LENGTH} characters.`;
-  if (!/[\p{L}\p{N}]/u.test(name)) return "Your name needs at least one letter or number.";
+  if (name.length === 0) return "Skriv inn et navn.";
+  if (name.length > MAX_NAME_LENGTH) return `Navnet kan ha maks ${MAX_NAME_LENGTH} tegn.`;
+  if (!/[\p{L}\p{N}]/u.test(name)) return "Navnet må ha minst én bokstav eller ett tall.";
   return null;
 }
 

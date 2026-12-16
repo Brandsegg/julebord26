@@ -13,7 +13,7 @@ export const GET = route(async (req: Request) => {
   return new Response(body, {
     headers: {
       "Content-Type": "application/pdf",
-      "Content-Disposition": `attachment; filename="aquavit-tasting-report-${stamp}.pdf"`,
+      "Content-Disposition": `attachment; filename="akevittsmaking-rapport-${stamp}.pdf"`,
       "Cache-Control": "no-store",
     },
   });

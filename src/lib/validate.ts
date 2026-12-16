@@ -10,12 +10,12 @@ export function isUuid(v: unknown): v is string {
 export function optionalText(v: unknown, max: number, label: string): string | null {
   if (v === null || v === undefined) return null;
   const s = String(v).trim();
-  if (s.length > max) throw new HttpError(400, `${label} is too long (max ${max} characters).`);
+  if (s.length > max) throw new HttpError(400, `${label} kan ha maks ${max} tegn.`);
   return s || null;
 }
 
 export function requiredText(v: unknown, max: number, label: string): string {
   const s = optionalText(v, max, label);
-  if (!s) throw new HttpError(400, `${label} is required.`);
+  if (!s) throw new HttpError(400, `${label} må fylles ut.`);
   return s;
 }

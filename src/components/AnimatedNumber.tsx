@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { dec } from "@/lib/format";
 
 /** Number that tweens to new values (for live averages on the big screen). */
 export function AnimatedNumber({ value, decimals = 1, className = "" }: { value: number; decimals?: number; className?: string }) {
@@ -24,5 +25,5 @@ export function AnimatedNumber({ value, decimals = 1, className = "" }: { value:
     return () => cancelAnimationFrame(raf);
   }, [value]);
 
-  return <span className={`tabular-nums ${className}`}>{shown.toFixed(decimals)}</span>;
+  return <span className={`tabular-nums ${className}`}>{dec(shown, decimals)}</span>;
 }

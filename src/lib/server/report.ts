@@ -1,5 +1,6 @@
 import "server-only";
 import { PDFDocument, StandardFonts, rgb, type PDFFont, type PDFPage, type RGB } from "pdf-lib";
+import { dec } from "@/lib/format";
 import { pdfSafe, truncateText, wrapText } from "@/lib/pdf-text";
 import type { Award } from "@/lib/types";
 import { resultsFrom, type PartyData } from "./state";
@@ -99,12 +100,13 @@ class Writer {
   }
 }
 
-const f2 = (n: number | null) => (n === null ? "–" : n.toFixed(2));
+const f2 = (n: number | null) => (n === null ? "–" : dec(n, 2));
+const ratingsWord = (n: number) => (n === 1 ? "karakter" : "karakterer");
 
 function fmtDate(iso: string | null): string {
   if (!iso) return "–";
   const d = new Date(`${iso}T12:00:00Z`);
-  return d.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+  return d.toLocaleDateString("nb-NO", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
 }
 
 function awardLines(w: Writer, awards: Award[]) {
@@ -124,7 +126,7 @@ export async function buildReportPdf(data: PartyData): Promise<Uint8Array> {
     doc.embedFont(StandardFonts.HelveticaBold),
     doc.embedFont(StandardFonts.HelveticaOblique),
   ]);
-  doc.setTitle(`${data.session.name} – Aquavit tasting report`);
+  doc.setTitle(`${data.session.name}: rapport fra akevittsmakingen`);
   doc.setCreator("julebord26");
 
   const w = new Writer(doc, regular, bold, italic);
@@ -133,41 +135,41 @@ export async function buildReportPdf(data: PartyData): Promise<Uint8Array> {
 
   // ── Title ────────────────────────────────────────────────────────────────
   w.text(data.session.name, { size: 26, font: bold, color: WINE, gap: 6 });
-  w.text("Aquavit tasting report", { size: 15, font: bold, color: PINE });
+  w.text("Rapport fra akevittsmakingen", { size: 15, font: bold, color: PINE });
   w.space(6);
-  w.text(`Event date: ${fmtDate(data.session.event_date)}`, { size: 10, color: MUTED });
+  w.text(`Dato: ${fmtDate(data.session.event_date)}`, { size: 10, color: MUTED });
   w.text(
-    `Generated: ${new Date().toLocaleString("en-GB", { dateStyle: "long", timeStyle: "short", timeZone: "Europe/Oslo" })}`,
+    `Laget: ${new Date().toLocaleString("nb-NO", { dateStyle: "long", timeStyle: "short", timeZone: "Europe/Oslo" })}`,
     { size: 10, color: MUTED },
   );
   if (data.session.tasting_status !== "finished") {
     w.space(6);
-    w.text("Note: the tasting is not marked as finished – results below are provisional.", { size: 10, font: italic, color: WINE });
+    w.text("Merk: Smakingen er ikke markert som ferdig, så resultatene under er foreløpige.", { size: 10, font: italic, color: WINE });
   }
 
   // ── Summary ──────────────────────────────────────────────────────────────
-  w.heading("Summary");
+  w.heading("Sammendrag");
   w.table(
     [
-      { label: "Participants", width: WIDTH / 4 },
-      { label: "Aquavits", width: WIDTH / 4 },
-      { label: "Ratings", width: WIDTH / 4 },
-      { label: "Overall average", width: WIDTH / 4 },
+      { label: "Deltakere", width: WIDTH / 4 },
+      { label: "Akevitter", width: WIDTH / 4 },
+      { label: "Karakterer", width: WIDTH / 4 },
+      { label: "Snitt totalt", width: WIDTH / 4 },
     ],
     [[String(data.attendees.length), String(data.aquavits.length), String(results.overall.ratingCount), `${f2(results.overall.average)} / 10`]],
   );
 
   // ── Rankings ─────────────────────────────────────────────────────────────
-  w.heading("Final ranking");
-  if (results.leaderboard.length === 0) w.text("No aquavits were registered.", { font: italic, color: MUTED });
+  w.heading("Endelig rangering");
+  if (results.leaderboard.length === 0) w.text("Ingen akevitter ble registrert.", { font: italic, color: MUTED });
   else
     w.table(
       [
-        { label: "Rank", width: 48 },
-        { label: "Aquavit", width: WIDTH - 48 - 70 - 60 - 80 },
-        { label: "Average", width: 70, align: "right" },
-        { label: "Ratings", width: 60, align: "right" },
-        { label: "Range", width: 80, align: "right" },
+        { label: "Plass", width: 48 },
+        { label: "Akevitt", width: WIDTH - 48 - 70 - 70 - 70 },
+        { label: "Snitt", width: 70, align: "right" },
+        { label: "Karakterer", width: 70, align: "right" },
+        { label: "Spenn", width: 70, align: "right" },
       ],
       results.leaderboard.map((e) => [
         e.rank === null ? "–" : `${e.rank}${e.tied ? "=" : ""}`,
@@ -178,76 +180,76 @@ export async function buildReportPdf(data: PartyData): Promise<Uint8Array> {
       ]),
     );
   if (results.leaderboard.some((e) => e.tied)) {
-    w.text("= tied on average score. Ties are listed with the most-rated aquavit first.", { size: 8.5, font: italic, color: MUTED });
+    w.text("= delt plass på snittet. Ved delt plass står akevitten med flest karakterer først.", { size: 8.5, font: italic, color: MUTED });
   }
 
   // ── Statistics ───────────────────────────────────────────────────────────
   const serious = results.awards.filter((a) => a.category === "serious");
   const funny = results.awards.filter((a) => a.category === "funny");
-  w.heading("Statistics");
+  w.heading("Statistikk");
   if (serious.length) awardLines(w, serious);
-  else w.text("Not enough ratings for reliable statistics.", { font: italic, color: MUTED });
+  else w.text("For få karakterer til å lage pålitelig statistikk.", { font: italic, color: MUTED });
 
-  w.heading("Awards (the funny ones)");
+  w.heading("Priser (de morsomme)");
   if (funny.length) awardLines(w, funny);
-  else w.text("Not enough ratings to hand out awards.", { font: italic, color: MUTED });
+  else w.text("For få karakterer til å dele ut priser.", { font: italic, color: MUTED });
 
   // ── Participants ─────────────────────────────────────────────────────────
-  w.heading(`Participants (${data.attendees.length})`);
-  if (data.attendees.length === 0) w.text("Nobody registered.", { font: italic, color: MUTED });
+  w.heading(`Deltakere (${data.attendees.length})`);
+  if (data.attendees.length === 0) w.text("Ingen meldte seg på.", { font: italic, color: MUTED });
   else
     w.table(
       [
-        { label: "Name", width: WIDTH - 90 - 110 - 90 },
-        { label: "Ratings", width: 90, align: "right" },
-        { label: "Avg. score given", width: 110, align: "right" },
-        { label: "Secret Santa", width: 90, align: "right" },
+        { label: "Navn", width: WIDTH - 80 - 100 - 110 },
+        { label: "Karakterer", width: 80, align: "right" },
+        { label: "Snitt gitt", width: 100, align: "right" },
+        { label: "Hemmelig nisse", width: 110, align: "right" },
       ],
       data.attendees.map((a) => {
         const mine = data.ratings.filter((r) => r.attendee_id === a.id);
         const avg = mine.length ? mine.reduce((s, r) => s + r.score, 0) / mine.length : null;
-        return [a.name, String(mine.length), f2(avg), a.secret_santa ? "Yes" : "–"];
+        return [a.name, String(mine.length), f2(avg), a.secret_santa ? "Ja" : "–"];
       }),
     );
 
   // ── Aquavits, scores & comments ──────────────────────────────────────────
-  w.heading("Aquavits, scores & comments");
-  if (data.aquavits.length === 0) w.text("No aquavits.", { font: italic, color: MUTED });
+  w.heading("Akevitter, karakterer og kommentarer");
+  if (data.aquavits.length === 0) w.text("Ingen akevitter.", { font: italic, color: MUTED });
   data.aquavits.forEach((aq, i) => {
     const ratings = data.ratings
       .filter((r) => r.aquavit_id === aq.id && nameOf.has(r.attendee_id))
       .sort((a, b) => b.score - a.score || nameOf.get(a.attendee_id)!.localeCompare(nameOf.get(b.attendee_id)!));
     const avg = ratings.length ? ratings.reduce((s, r) => s + r.score, 0) / ratings.length : null;
-    const status = aq.round_status === "closed" ? "" : aq.round_status === "open" ? " · round still open" : " · not tasted";
+    const status = aq.round_status === "closed" ? "" : aq.round_status === "open" ? " · runden er fortsatt åpen" : " · ikke smakt";
 
     w.ensure(70);
     w.space(6);
     w.text(`${i + 1}. ${aq.name}`, { size: 12.5, font: bold, color: PINE });
     if (aq.description) w.text(aq.description, { size: 9.5, font: italic, color: MUTED });
-    w.text(`Average ${f2(avg)} / 10 from ${ratings.length} rating${ratings.length === 1 ? "" : "s"}${status}`, { size: 10, font: bold });
-    if (ratings.length === 0) w.text("No ratings.", { size: 9.5, font: italic, color: MUTED, indent: 12 });
+    w.text(`Snitt ${f2(avg)} / 10 fra ${ratings.length} ${ratingsWord(ratings.length)}${status}`, { size: 10, font: bold });
+    if (ratings.length === 0) w.text("Ingen karakterer.", { size: 9.5, font: italic, color: MUTED, indent: 12 });
     for (const r of ratings) {
       const comment = r.comment?.trim();
-      w.text(`${nameOf.get(r.attendee_id)} – ${r.score}/10${comment ? `: “${comment}”` : ""}`, { size: 9.5, indent: 12, gap: 3 });
+      w.text(`${nameOf.get(r.attendee_id)}: ${r.score}/10${comment ? `, «${comment}»` : ""}`, { size: 9.5, indent: 12, gap: 3 });
     }
   });
 
   // ── Secret Santa ─────────────────────────────────────────────────────────
   const confirmed = data.draws.filter((d) => d.status === "confirmed").reverse();
   if (confirmed.length) {
-    w.heading("Secret Santa");
+    w.heading("Hemmelig nisse");
     for (const d of confirmed) {
       const when = d.decided_at
-        ? new Date(d.decided_at).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Oslo" })
+        ? new Date(d.decided_at).toLocaleTimeString("nb-NO", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Oslo" })
         : "";
-      w.text(`${d.winner_name} was chosen to draw the first present${when ? ` (${when})` : ""}.`);
+      w.text(`${d.winner_name} ble trukket ut til å ta den første pakken${when ? ` (kl. ${when})` : ""}.`);
     }
   }
 
   // ── Page numbers ─────────────────────────────────────────────────────────
   const pages = doc.getPages();
   pages.forEach((p, i) => {
-    const label = pdfSafe(`${data.session.name} · page ${i + 1} of ${pages.length}`);
+    const label = pdfSafe(`${data.session.name} · side ${i + 1} av ${pages.length}`);
     p.drawText(label, { x: MARGIN, y: MARGIN / 2, size: 8, font: regular, color: MUTED });
   });
 

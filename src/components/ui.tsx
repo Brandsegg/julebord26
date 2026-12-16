@@ -58,7 +58,7 @@ export function Button({
 export function ConfirmButton({
   onConfirm,
   children,
-  confirmLabel = "Yes, do it",
+  confirmLabel = "Ja, gjør det",
   variant = "ghost",
   size = "md",
   disabled,
@@ -99,7 +99,7 @@ export function ConfirmButton({
         {confirmLabel}
       </Button>
       <Button variant="ghost" size={size} onClick={() => setAsking(false)}>
-        Cancel
+        Avbryt
       </Button>
     </span>
   );
@@ -142,7 +142,7 @@ export function ErrorNote({ children, onClose }: { children: ReactNode; onClose?
       <span aria-hidden>⚠️</span>
       <span className="flex-1">{children}</span>
       {onClose ? (
-        <button type="button" onClick={onClose} className="text-cream/60 hover:text-cream" aria-label="Dismiss">
+        <button type="button" onClick={onClose} className="text-cream/60 hover:text-cream" aria-label="Lukk">
           ✕
         </button>
       ) : null}
@@ -161,17 +161,17 @@ export function Tag({ children, tone = "gold", className = "" }: { children: Rea
 }
 
 export function LiveBadge({ live }: { live: LiveStatus }) {
-  const label = live === "live" ? "Live" : live === "connecting" ? "Connecting" : "Reconnecting";
+  const label = live === "live" ? "Live" : live === "connecting" ? "Kobler til" : "Kobler til igjen";
   const dot = live === "live" ? "bg-holly" : live === "connecting" ? "bg-gold" : "bg-candy animate-pulse";
   return (
-    <span className="inline-flex items-center gap-1.5 text-xs uppercase tracking-wider text-cream/60" title="Realtime connection">
+    <span className="inline-flex items-center gap-1.5 text-xs uppercase tracking-wider text-cream/60" title="Sanntidsforbindelse">
       <span className={`h-2.5 w-2.5 rounded-full ${dot}`} />
       {label}
     </span>
   );
 }
 
-export function Loading({ label = "Warming up the mulled wine…" }: { label?: string }) {
+export function Loading({ label = "Varmer opp gløggen…" }: { label?: string }) {
   return (
     <div className="flex min-h-[50dvh] flex-col items-center justify-center gap-4 text-cream/70">
       <span className="animate-wobble text-6xl">🎄</span>
@@ -185,7 +185,7 @@ export function Loading({ label = "Warming up the mulled wine…" }: { label?: s
 export function Shell({
   children,
   live,
-  back = { href: "/", label: "Home" },
+  back = { href: "/", label: "Hjem" },
   title,
   snow = true,
   className = "",

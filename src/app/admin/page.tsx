@@ -12,11 +12,11 @@ import { play } from "@/lib/client/sound";
 import { useParty } from "@/lib/client/useParty";
 
 const TABS = [
-  { id: "tasting", label: "🥃 Tasting" },
-  { id: "aquavits", label: "🍾 Aquavits" },
-  { id: "attendees", label: "👥 Attendees" },
-  { id: "santa", label: "🎁 Secret Santa" },
-  { id: "settings", label: "⚙️ Settings" },
+  { id: "tasting", label: "🥃 Smaking" },
+  { id: "aquavits", label: "🍾 Akevitter" },
+  { id: "attendees", label: "👥 Deltakere" },
+  { id: "santa", label: "🎁 Hemmelig nisse" },
+  { id: "settings", label: "⚙️ Innstillinger" },
 ] as const;
 type TabId = (typeof TABS)[number]["id"];
 
@@ -53,9 +53,9 @@ function PinPad({ onSuccess }: { onSuccess: () => Promise<void> }) {
   return (
     <div className="mx-auto flex max-w-sm flex-col items-center gap-6 px-5 pt-6 pb-12">
       <h1 className="text-center font-display text-5xl uppercase leading-none">
-        Elf <span className="text-gold">HQ</span>
+        Nissens <span className="text-gold">kontor</span>
       </h1>
-      <p className="text-cream/70">Enter the 4-digit admin PIN.</p>
+      <p className="text-cream/70">Skriv inn PIN-koden på fire siffer.</p>
       <div className={`flex gap-3 ${error ? "animate-shake" : ""}`} aria-live="polite">
         {Array.from({ length: 4 }, (_, i) => (
           <span key={i} className={`flex h-16 w-14 items-center justify-center border-4 font-display text-3xl ${i < pin.length ? "border-gold text-gold" : "border-cream/25"}`}>
@@ -69,7 +69,7 @@ function PinPad({ onSuccess }: { onSuccess: () => Promise<void> }) {
             {d}
           </button>
         ))}
-        <button type="button" onClick={() => setPin((c) => c.slice(0, -1))} className="h-16 bg-night font-display text-2xl text-cream/60 hover:bg-ash" aria-label="Delete">
+        <button type="button" onClick={() => setPin((c) => c.slice(0, -1))} className="h-16 bg-night font-display text-2xl text-cream/60 hover:bg-ash" aria-label="Slett">
           ⌫
         </button>
         <button type="button" onClick={() => press("0")} className="h-16 bg-coal font-display text-3xl hover:bg-ash active:scale-95">

@@ -8,19 +8,19 @@ import type { PartyState } from "@/lib/types";
 function tastingStatus(s: PartyState | null): string {
   if (!s) return "";
   const open = s.aquavits.find((a) => a.roundStatus === "open");
-  if (s.session.tastingStatus === "finished") return "Results are in!";
-  if (open) return `Now tasting: ${open.name}`;
-  if (s.session.tastingStatus === "in_progress") return "Tasting in progress";
-  if (s.session.registrationOpen) return `Registration open · ${s.attendees.length} in`;
-  return `${s.attendees.length} tasters registered`;
+  if (s.session.tastingStatus === "finished") return "Resultatene er klare!";
+  if (open) return `Smaker nå: ${open.name}`;
+  if (s.session.tastingStatus === "in_progress") return "Smakingen er i gang";
+  if (s.session.registrationOpen) return `Påmeldingen er åpen · ${s.attendees.length} påmeldt`;
+  return `${s.attendees.length} påmeldt`;
 }
 
 function santaStatus(s: PartyState | null): string {
   if (!s) return "";
   const last = s.secretSanta.history.find((d) => d.status === "confirmed");
-  if (s.secretSanta.pending) return "The wheel is spinning…";
-  if (last) return `${last.winnerName} draws first!`;
-  return `${s.secretSanta.eligible.length} on the wheel`;
+  if (s.secretSanta.pending) return "Hjulet snurrer…";
+  if (last) return `${last.winnerName} trekker først!`;
+  return `${s.secretSanta.eligible.length} på hjulet`;
 }
 
 export default function Home() {
@@ -31,15 +31,15 @@ export default function Home() {
       <div className="mx-auto flex min-h-[calc(100dvh-4rem)] max-w-6xl flex-col px-5 pb-10 md:px-10">
         <section className="relative mt-4 mb-10 text-center md:mt-10 md:mb-14">
           <span className="inline-block -rotate-3 bg-candy px-3 py-1 font-display text-sm uppercase tracking-widest text-night md:text-base">
-            Julebord · December 2026
+            Velkommen til
           </span>
           <h1 className="mt-4 font-display text-[clamp(3rem,12vw,9.5rem)] uppercase leading-[0.85] text-cream">
-            Christmas
+            Julebord
             <br />
-            <span className="inline-block rotate-[-2deg] text-gold">Party</span>{" "}
+            <span className="inline-block rotate-[-2deg] text-gold">anno</span>{" "}
             <span className="inline-block rotate-[3deg] text-wine [-webkit-text-stroke:2px_#f7eedd]">2026</span>
           </h1>
-          <p className="mt-4 text-lg text-cream/70 md:text-xl">Pick your poison. 🎄🥃🎁</p>
+          <p className="mt-4 text-lg text-cream/70 md:text-xl">Pakker eller akevitt? Ja takk, begge deler. 🎄🥃🎁</p>
         </section>
 
         <div className="grid flex-1 gap-6 md:grid-cols-2 md:gap-10">
@@ -50,9 +50,9 @@ export default function Home() {
             <span aria-hidden className="absolute -top-5 -right-3 rotate-12 text-7xl transition-transform group-hover:rotate-[30deg] md:text-8xl">
               🎁
             </span>
-            <span className="block font-display text-sm uppercase tracking-widest text-gold">Activity 01</span>
-            <span className="mt-2 block font-display text-[clamp(2.4rem,6vw,4.5rem)] uppercase leading-none">Secret Santa</span>
-            <span className="mt-3 block max-w-sm text-lg text-cream/85">Spin the wheel of destiny. Who gets to grab the first present?</span>
+            <span className="block font-display text-sm uppercase tracking-widest text-gold">Post 01</span>
+            <span className="mt-2 block font-display text-[clamp(2.4rem,6vw,4.5rem)] uppercase leading-none">Hemmelig nisse</span>
+            <span className="mt-3 block max-w-sm text-lg text-cream/85">Snurr skjebnehjulet og finn ut hvem som får ta den første pakken.</span>
             <span className="mt-6 inline-block bg-night px-3 py-1 font-display text-sm uppercase text-gold">{santaStatus(state) || "…"}</span>
           </Link>
 
@@ -63,16 +63,16 @@ export default function Home() {
             <span aria-hidden className="absolute -top-5 -right-3 -rotate-12 text-7xl transition-transform group-hover:-rotate-[30deg] md:text-8xl">
               🥃
             </span>
-            <span className="block font-display text-sm uppercase tracking-widest text-gold">Activity 02</span>
-            <span className="mt-2 block font-display text-[clamp(2.4rem,6vw,4.5rem)] uppercase leading-none">Aquavit Tasting</span>
-            <span className="mt-3 block max-w-sm text-lg text-cream/85">Scan, sip, score. Live results on the big screen. No mercy.</span>
+            <span className="block font-display text-sm uppercase tracking-widest text-gold">Post 02</span>
+            <span className="mt-2 block font-display text-[clamp(2.4rem,6vw,4.5rem)] uppercase leading-none">Akevitt&shy;smaking</span>
+            <span className="mt-3 block max-w-sm text-lg text-cream/85">Skann, smak og gi karakter. Resultatene ruller inn på storskjermen. Ingen nåde.</span>
             <span className="mt-6 inline-block bg-night px-3 py-1 font-display text-sm uppercase text-gold">{tastingStatus(state) || "…"}</span>
           </Link>
         </div>
 
         <footer className="mt-10 flex flex-wrap items-center justify-center gap-6 text-sm uppercase tracking-wider text-cream/50">
           <Link href="/tasting/screen" className="hover:text-gold">
-            📺 Big screen
+            📺 Storskjerm
           </Link>
           <Link href="/admin" className="hover:text-gold">
             🔐 Admin

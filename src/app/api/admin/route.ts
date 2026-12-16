@@ -10,15 +10,15 @@ import { chooseSpin } from "@/lib/wheel";
 type Body = Record<string, unknown> & { action?: unknown };
 type Handler = (body: Body, session: SessionRow) => Promise<unknown>;
 
-const RESET_WORD = "RESET";
+const RESET_WORD = "NULLSTILL";
 
 function id(v: unknown, label = "id"): string {
-  if (!isUuid(v)) throw new HttpError(400, `Invalid ${label}.`);
+  if (!isUuid(v)) throw new HttpError(400, `Ugyldig verdi (${label}).`);
   return v;
 }
 
 function bool(v: unknown, label: string): boolean {
-  if (typeof v !== "boolean") throw new HttpError(400, `Invalid ${label}.`);
+  if (typeof v !== "boolean") throw new HttpError(400, `Ugyldig verdi (${label}).`);
   return v;
 }
 
@@ -30,13 +30,13 @@ function attendeeName(v: unknown): string {
 }
 
 function imageUrl(v: unknown): string | null {
-  const url = optionalText(v, 1000, "Image URL");
-  if (url && !/^https?:\/\//i.test(url)) throw new HttpError(400, "Image URL must start with http:// or https://");
+  const url = optionalText(v, 1000, "Bildeadressen");
+  if (url && !/^https?:\/\//i.test(url)) throw new HttpError(400, "Bildeadressen må starte med http:// eller https://");
   return url;
 }
 
 function requireResetWord(body: Body) {
-  if (body.confirm !== RESET_WORD) throw new HttpError(400, `Type ${RESET_WORD} to confirm.`);
+  if (body.confirm !== RESET_WORD) throw new HttpError(400, `Skriv ${RESET_WORD} for å bekrefte.`);
 }
 
 /** Run an update and fail with `message` if no row matched the conditions. */
@@ -59,7 +59,7 @@ const handlers: Record<string, Handler> = {
   "attendee.rename": async (b, s) => {
     await expectRow(
       db().from("attendees").update({ name: attendeeName(b.name) }).eq("id", id(b.id)).eq("session_id", s.id).select("id"),
-      "That attendee no longer exists.",
+      "Den deltakeren finnes ikke lenger.",
     );
   },
   "attendee.remove": async (b, s) => {
@@ -68,7 +68,7 @@ const handlers: Record<string, Handler> = {
   "attendee.setSecretSanta": async (b, s) => {
     await expectRow(
       db().from("attendees").update({ secret_santa: bool(b.value, "value") }).eq("id", id(b.id)).eq("session_id", s.id).select("id"),
-      "That attendee no longer exists.",
+      "Den deltakeren finnes ikke lenger.",
     );
   },
   "attendee.setAllSecretSanta": async (b, s) => {
@@ -80,14 +80,14 @@ const handlers: Record<string, Handler> = {
   "registration.set": async (b, s) => {
     const open = bool(b.open, "open");
     if (open && s.tasting_status !== "setup") {
-      throw new HttpError(409, "Registration can't reopen once the tasting has started. Add late arrivals manually instead.");
+      throw new HttpError(409, "Påmeldingen kan ikke åpnes igjen når smakingen har startet. Legg heller til de som kommer sent, selv.");
     }
     check(await db().from("party_sessions").update({ registration_open: open }).eq("id", s.id));
   },
 
   // ─── Aquavits ──────────────────────────────────────────────────────────────
   "aquavit.add": async (b, s) => {
-    if (s.tasting_status === "finished") throw new HttpError(409, "The tasting is finished.");
+    if (s.tasting_status === "finished") throw new HttpError(409, "Smakingen er ferdig.");
     const last = check(
       await db().from("aquavits").select("display_order").eq("session_id", s.id).order("display_order", { ascending: false }).limit(1),
     ) as { display_order: number }[] | null;
@@ -96,8 +96,8 @@ const handlers: Record<string, Handler> = {
         .from("aquavits")
         .insert({
           session_id: s.id,
-          name: requiredText(b.name, MAX_AQUAVIT_NAME, "Name"),
-          description: optionalText(b.description, MAX_DESCRIPTION, "Description"),
+          name: requiredText(b.name, MAX_AQUAVIT_NAME, "Navnet"),
+          description: optionalText(b.description, MAX_DESCRIPTION, "Beskrivelsen"),
           image_url: imageUrl(b.imageUrl),
           display_order: (last?.[0]?.display_order ?? 0) + 1,
         })
@@ -109,24 +109,24 @@ const handlers: Record<string, Handler> = {
       db()
         .from("aquavits")
         .update({
-          name: requiredText(b.name, MAX_AQUAVIT_NAME, "Name"),
-          description: optionalText(b.description, MAX_DESCRIPTION, "Description"),
+          name: requiredText(b.name, MAX_AQUAVIT_NAME, "Navnet"),
+          description: optionalText(b.description, MAX_DESCRIPTION, "Beskrivelsen"),
           image_url: imageUrl(b.imageUrl),
         })
         .eq("id", id(b.id))
         .eq("session_id", s.id)
         .select("id"),
-      "That aquavit no longer exists.",
+      "Den akevitten finnes ikke lenger.",
     );
   },
   "aquavit.remove": async (b, s) => {
     await expectRow(
       db().from("aquavits").delete().eq("id", id(b.id)).eq("session_id", s.id).eq("round_status", "not_started").select("id"),
-      "Only aquavits that haven't been tasted yet can be removed.",
+      "Bare akevitter som ikke er smakt ennå, kan fjernes.",
     );
   },
   "aquavit.reorder": async (b, s) => {
-    if (!Array.isArray(b.ids) || b.ids.length > 100) throw new HttpError(400, "Invalid order.");
+    if (!Array.isArray(b.ids) || b.ids.length > 100) throw new HttpError(400, "Ugyldig rekkefølge.");
     const ids = b.ids.map((x) => id(x));
     for (let i = 0; i < ids.length; i++) {
       check(await db().from("aquavits").update({ display_order: i + 1 }).eq("id", ids[i]).eq("session_id", s.id));
@@ -135,9 +135,9 @@ const handlers: Record<string, Handler> = {
 
   // ─── Tasting ───────────────────────────────────────────────────────────────
   "tasting.start": async (_b, s) => {
-    if (s.registration_open) throw new HttpError(409, "Lock registration before starting the tasting.");
+    if (s.registration_open) throw new HttpError(409, "Lås påmeldingen før du starter smakingen.");
     const aquavits = check(await db().from("aquavits").select("id").eq("session_id", s.id).limit(1)) as unknown[] | null;
-    if (!aquavits?.length) throw new HttpError(409, "Add at least one aquavit first.");
+    if (!aquavits?.length) throw new HttpError(409, "Legg til minst én akevitt først.");
     await expectRow(
       db()
         .from("party_sessions")
@@ -146,7 +146,7 @@ const handlers: Record<string, Handler> = {
         .eq("tasting_status", "setup")
         .eq("registration_open", false)
         .select("id"),
-      "The tasting has already started.",
+      "Smakingen har allerede startet.",
     );
   },
   "tasting.open": async (b, s) => {
@@ -162,7 +162,7 @@ const handlers: Record<string, Handler> = {
         .eq("session_id", s.id)
         .eq("round_status", "open")
         .select("id"),
-      "That round isn't open (maybe it was already closed).",
+      "Den runden er ikke åpen (kanskje den allerede er stengt).",
     );
   },
   "tasting.reopen": async (b, s) => {
@@ -170,19 +170,19 @@ const handlers: Record<string, Handler> = {
   },
   "tasting.finish": async (_b, s) => {
     const rows = (check(await db().from("aquavits").select("round_status").eq("session_id", s.id)) ?? []) as { round_status: string }[];
-    if (rows.some((r) => r.round_status === "open")) throw new HttpError(409, "Close the current round first.");
+    if (rows.some((r) => r.round_status === "open")) throw new HttpError(409, "Steng runden som pågår, først.");
     if (rows.some((r) => r.round_status === "not_started")) {
-      throw new HttpError(409, "Some aquavits haven't been tasted yet. Taste them or remove them first.");
+      throw new HttpError(409, "Noen akevitter er ikke smakt ennå. Smak dem eller fjern dem først.");
     }
     await expectRow(
       db().from("party_sessions").update({ tasting_status: "finished" }).eq("id", s.id).eq("tasting_status", "in_progress").select("id"),
-      "The tasting isn't in progress.",
+      "Smakingen er ikke i gang.",
     );
   },
   "tasting.unfinish": async (_b, s) => {
     await expectRow(
       db().from("party_sessions").update({ tasting_status: "in_progress" }).eq("id", s.id).eq("tasting_status", "finished").select("id"),
-      "The tasting isn't finished.",
+      "Smakingen er ikke ferdig.",
     );
   },
 
@@ -191,7 +191,7 @@ const handlers: Record<string, Handler> = {
     const eligible = (check(
       await db().from("attendees").select("id, name").eq("session_id", s.id).eq("secret_santa", true).order("name"),
     ) ?? []) as { id: string; name: string }[];
-    if (eligible.length === 0) throw new HttpError(409, "Nobody is eligible for Secret Santa yet. Tick some names in the admin page.");
+    if (eligible.length === 0) throw new HttpError(409, "Ingen er med i hemmelig nisse ennå. Kryss av noen navn på adminsiden.");
 
     // Shuffle the wheel order (Fisher–Yates) so neighbours vary between spins.
     const candidates = [...eligible];
@@ -225,11 +225,11 @@ const handlers: Record<string, Handler> = {
     const row = check(
       await db().from("secret_santa_draws").select("status, spin_started_at, spin_duration_ms").eq("id", drawId).eq("session_id", s.id).maybeSingle(),
     ) as { status: string; spin_started_at: string; spin_duration_ms: number } | null;
-    if (!row) throw new HttpError(404, "That spin no longer exists.");
+    if (!row) throw new HttpError(404, "Det spinnet finnes ikke lenger.");
     if (row.status === "confirmed") return; // double click – already done
-    if (row.status !== "pending") throw new HttpError(409, "That spin was discarded.");
+    if (row.status !== "pending") throw new HttpError(409, "Det spinnet ble forkastet.");
     if (Date.now() < new Date(row.spin_started_at).getTime() + row.spin_duration_ms - 250) {
-      throw new HttpError(409, "Let the wheel stop first!");
+      throw new HttpError(409, "La hjulet stoppe først!");
     }
     check(
       await db()
@@ -253,10 +253,10 @@ const handlers: Record<string, Handler> = {
   // ─── Settings & resets ─────────────────────────────────────────────────────
   "settings.update": async (b, s) => {
     const patch: Record<string, unknown> = {};
-    if (b.name !== undefined) patch.name = requiredText(b.name, 80, "Event name");
+    if (b.name !== undefined) patch.name = requiredText(b.name, 80, "Navnet på arrangementet");
     if (b.eventDate !== undefined) {
-      const d = optionalText(b.eventDate, 10, "Date");
-      if (d && !/^\d{4}-\d{2}-\d{2}$/.test(d)) throw new HttpError(400, "Date must be YYYY-MM-DD.");
+      const d = optionalText(b.eventDate, 10, "Datoen");
+      if (d && !/^\d{4}-\d{2}-\d{2}$/.test(d)) throw new HttpError(400, "Datoen må skrives som ÅÅÅÅ-MM-DD.");
       patch.event_date = d;
     }
     if (b.soundEnabled !== undefined) patch.sound_enabled = bool(b.soundEnabled, "soundEnabled");
@@ -283,7 +283,7 @@ export const POST = route(async (req: Request) => {
   const body = await readJson<Body>(req);
   const action = typeof body.action === "string" ? body.action : "";
   const handler = Object.hasOwn(handlers, action) ? handlers[action] : undefined;
-  if (!handler) throw new HttpError(400, "Unknown admin action.");
+  if (!handler) throw new HttpError(400, "Ukjent adminhandling.");
   const session = await getSession();
   const result = await handler(body, session);
   return json({ ok: true, ...(result && typeof result === "object" ? result : {}) });

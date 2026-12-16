@@ -40,7 +40,7 @@ export function Wheel({
 
   return (
     <div className={`relative aspect-square ${className}`}>
-      <svg viewBox="-110 -114 220 228" className="h-full w-full overflow-visible" role="img" aria-label="Roulette wheel">
+      <svg viewBox="-110 -114 220 228" className="h-full w-full overflow-visible" role="img" aria-label="Lykkehjul">
         {/* outer ring with "bulbs" */}
         <circle r={R + 7} fill="#0d090b" stroke="#f2c14e" strokeWidth={3} />
         {Array.from({ length: 24 }, (_, i) => {
@@ -100,7 +100,7 @@ export function Wheel({
       </svg>
       {n === 0 ? (
         <div className="absolute inset-0 flex items-center justify-center p-[22%] text-center font-display text-lg uppercase text-cream/70">
-          Nobody on the wheel yet
+          Ingen på hjulet ennå
         </div>
       ) : null}
     </div>

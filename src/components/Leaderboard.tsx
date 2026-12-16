@@ -1,5 +1,6 @@
 "use client";
 
+import { dec } from "@/lib/format";
 import type { LeaderboardEntry } from "@/lib/types";
 
 /**
@@ -42,10 +43,10 @@ export function Leaderboard({ entries, revealed, big = false }: { entries: Leade
             </span>
             <span className="relative text-right">
               <span className={`font-display tabular-nums ${big ? "text-[3.6vh]" : "text-2xl"}`}>
-                {e.average === null ? "–" : e.average.toFixed(2)}
+                {e.average === null ? "–" : dec(e.average, 2)}
               </span>
               <span className={`ml-2 opacity-70 ${big ? "text-[1.8vh]" : "text-xs"}`}>
-                {e.count} vote{e.count === 1 ? "" : "s"}
+                {e.count} {e.count === 1 ? "stemme" : "stemmer"}
               </span>
             </span>
           </li>

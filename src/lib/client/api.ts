@@ -25,7 +25,7 @@ export async function api<T = { ok: true }>(
       body: json !== undefined ? JSON.stringify(json) : rest.body,
     });
   } catch {
-    throw new ApiError("No connection – check your Wi-Fi/mobile data and try again.", 0);
+    throw new ApiError("Ingen forbindelse. Sjekk wifi eller mobildata og prøv igjen.", 0);
   }
   let body: unknown = null;
   try {
@@ -34,7 +34,7 @@ export async function api<T = { ok: true }>(
     // non-JSON (e.g. a gateway error page)
   }
   if (!res.ok) {
-    const msg = (body as { error?: string } | null)?.error ?? `The server had a hiccup (${res.status}). Try again.`;
+    const msg = (body as { error?: string } | null)?.error ?? `Serveren fikk hikke (${res.status}). Prøv igjen.`;
     throw new ApiError(msg, res.status);
   }
   return body as T;
@@ -47,5 +47,5 @@ export function adminAction<T = { ok: true }>(action: string, params: Record<str
 
 export function errorMessage(e: unknown): string {
   if (e instanceof Error) return e.message;
-  return "Something went wrong.";
+  return "Noe gikk galt.";
 }

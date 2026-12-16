@@ -7,7 +7,16 @@ import { api } from "@/lib/client/api";
 import { play } from "@/lib/client/sound";
 import { ResetBox, Section, inputClass, useAdmin, type TabProps } from "./common";
 
-const SOUNDS = ["fanfare", "bell", "ding", "drumroll", "tick", "stop", "pop", "reveal"] as const;
+const SOUNDS = [
+  ["fanfare", "fanfare"],
+  ["bell", "bjelle"],
+  ["ding", "pling"],
+  ["drumroll", "trommevirvel"],
+  ["tick", "tikk"],
+  ["stop", "stopp"],
+  ["pop", "pop"],
+  ["reveal", "avsløring"],
+] as const;
 
 export function SettingsTab({ state, refresh }: TabProps) {
   const s = state.session;
@@ -18,7 +27,7 @@ export function SettingsTab({ state, refresh }: TabProps) {
 
   return (
     <div className="flex flex-col gap-6">
-      <Section title="Event">
+      <Section title="Arrangement">
         <form
           className="flex flex-wrap items-end gap-3"
           onSubmit={(e) => {
@@ -27,20 +36,20 @@ export function SettingsTab({ state, refresh }: TabProps) {
           }}
         >
           <label className="flex flex-col gap-1 text-sm">
-            Name
+            Navn
             <input value={name} onChange={(e) => setName(e.target.value)} maxLength={80} className={`${inputClass} w-72`} />
           </label>
           <label className="flex flex-col gap-1 text-sm">
-            Date (for the PDF)
+            Dato (til PDF-en)
             <input type="date" value={date} onChange={(e) => setDate(e.target.value)} className={`${inputClass} w-48 [color-scheme:dark]`} />
           </label>
           <Button type="submit" busy={busy === "event"}>
-            Save
+            Lagre
           </Button>
         </form>
       </Section>
 
-      <Section title="Sound">
+      <Section title="Lyd">
         <div className="flex flex-col gap-4">
           <div className="flex flex-wrap items-center gap-3">
             <Button
@@ -48,18 +57,18 @@ export function SettingsTab({ state, refresh }: TabProps) {
               busy={busy === "sound"}
               onClick={() => void act("sound", "settings.update", { soundEnabled: !s.soundEnabled })}
             >
-              {s.soundEnabled ? "🔇 Mute sound for everyone" : "🔊 Unmute sound for everyone"}
+              {s.soundEnabled ? "🔇 Slå av lyden for alle" : "🔊 Slå på lyden for alle"}
             </Button>
-            <span className="text-cream/70">Party-wide: {s.soundEnabled ? "on" : "off"}</span>
+            <span className="text-cream/70">For hele festen: {s.soundEnabled ? "på" : "av"}</span>
           </div>
           <div className="flex flex-wrap items-center gap-3">
             <MuteButton />
-            <span className="text-sm text-cream/60">This device only. Browsers need one tap/click before sound can play.</span>
+            <span className="text-sm text-cream/60">Gjelder bare denne enheten. Nettleseren må få ett trykk eller klikk før den kan spille av lyd.</span>
           </div>
           <div className="flex flex-wrap gap-2">
-            {SOUNDS.map((n) => (
+            {SOUNDS.map(([n, label]) => (
               <Button key={n} size="sm" variant="ghost" onClick={() => play(n)}>
-                ▶ {n}
+                ▶ {label}
               </Button>
             ))}
           </div>
@@ -68,23 +77,23 @@ export function SettingsTab({ state, refresh }: TabProps) {
 
       <ErrorNote onClose={() => setError(null)}>{error}</ErrorNote>
 
-      <Section title="Danger zone">
+      <Section title="Faresone">
         <div className="grid gap-4 lg:grid-cols-3">
           <ResetBox
-            title="Reset tasting"
-            description="Deletes all ratings; every round back to 'not started'. Keeps attendees, aquavits and Secret Santa."
+            title="Nullstill smakingen"
+            description="Sletter alle karakterer og setter alle runder tilbake til «ikke startet». Deltakere, akevitter og hemmelig nisse blir værende."
             action="reset.tasting"
             refresh={refresh}
           />
           <ResetBox
-            title="Reset Secret Santa"
-            description="Deletes all spins and results. Keeps attendees and their Secret Santa ticks. Tasting untouched."
+            title="Nullstill hemmelig nisse"
+            description="Sletter alle spinn og resultater. Deltakerne og avkrysningene blir værende. Smakingen påvirkes ikke."
             action="reset.secretSanta"
             refresh={refresh}
           />
           <ResetBox
-            title="Reset everything"
-            description="Deletes ALL attendees, aquavits, ratings and Secret Santa results, and reopens registration. Event name/date kept."
+            title="Nullstill alt"
+            description="Sletter ALLE deltakere, akevitter, karakterer og nisseresultater, og åpner påmeldingen igjen. Navn og dato på arrangementet blir værende."
             action="reset.all"
             refresh={refresh}
           />
@@ -102,7 +111,7 @@ export function SettingsTab({ state, refresh }: TabProps) {
             })
           }
         >
-          Log out
+          Logg ut
         </Button>
         <ErrorNote>{logout.error}</ErrorNote>
       </div>

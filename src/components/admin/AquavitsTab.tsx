@@ -3,6 +3,7 @@
 import { useRef, useState, type FormEvent } from "react";
 import { Button, ConfirmButton, ErrorNote, Tag } from "@/components/ui";
 import { ApiError } from "@/lib/client/api";
+import { dec } from "@/lib/format";
 import { MAX_AQUAVIT_NAME, MAX_DESCRIPTION, MAX_IMAGE_BYTES } from "@/lib/limits";
 import type { AquavitDTO } from "@/lib/types";
 import { Section, inputClass, useAdmin, type TabProps } from "./common";
@@ -26,17 +27,17 @@ async function compressImage(file: File): Promise<Blob> {
 
 async function uploadImage(file: File): Promise<string> {
   const blob = await compressImage(file);
-  if (blob.size > MAX_IMAGE_BYTES) throw new ApiError("That image is too big, even after shrinking (max 5 MB).", 413);
+  if (blob.size > MAX_IMAGE_BYTES) throw new ApiError("Bildet er for stort, selv etter at det er gjort mindre (maks 5 MB).", 413);
   const form = new FormData();
   form.append("file", blob, blob.type === "image/jpeg" ? "photo.jpg" : file.name);
   let res: Response;
   try {
     res = await fetch("/api/admin/upload", { method: "POST", body: form });
   } catch {
-    throw new ApiError("Upload failed – no connection.", 0);
+    throw new ApiError("Opplastingen feilet. Sjekk nettforbindelsen.", 0);
   }
   const body = (await res.json().catch(() => null)) as { url?: string; error?: string } | null;
-  if (!res.ok || !body?.url) throw new ApiError(body?.error ?? "Upload failed.", res.status);
+  if (!res.ok || !body?.url) throw new ApiError(body?.error ?? "Opplastingen feilet.", res.status);
   return body.url;
 }
 
@@ -72,11 +73,11 @@ function AquavitForm({
   return (
     <form onSubmit={submit} className="grid gap-3 md:grid-cols-[1fr_auto]">
       <div className="flex flex-col gap-3">
-        <input value={v.name} onChange={(e) => setV({ ...v, name: e.target.value })} placeholder="Name, e.g. Linie Aquavit" maxLength={MAX_AQUAVIT_NAME} className={inputClass} />
+        <input value={v.name} onChange={(e) => setV({ ...v, name: e.target.value })} placeholder="Navn, for eksempel Linie Aquavit" maxLength={MAX_AQUAVIT_NAME} className={inputClass} />
         <textarea
           value={v.description}
           onChange={(e) => setV({ ...v, description: e.target.value })}
-          placeholder="Description (optional): origin, cask, tasting notes…"
+          placeholder="Beskrivelse (valgfritt): opprinnelse, fat, smaksnotater…"
           maxLength={MAX_DESCRIPTION}
           rows={2}
           className={inputClass}
@@ -97,24 +98,24 @@ function AquavitForm({
                 const url = await uploadImage(file);
                 setV((cur) => ({ ...cur, imageUrl: url }));
               } catch (err) {
-                setUploadError(err instanceof Error ? err.message : "Upload failed.");
+                setUploadError(err instanceof Error ? err.message : "Opplastingen feilet.");
               } finally {
                 setUploading(false);
               }
             }}
           />
           <Button size="sm" variant="ghost" busy={uploading} onClick={() => fileRef.current?.click()}>
-            📷 {v.imageUrl ? "Replace photo" : "Add photo"}
+            📷 {v.imageUrl ? "Bytt bilde" : "Legg til bilde"}
           </Button>
           <input
             value={v.imageUrl}
             onChange={(e) => setV({ ...v, imageUrl: e.target.value })}
-            placeholder="…or paste an image URL"
+            placeholder="…eller lim inn en bildeadresse"
             className={`${inputClass} max-w-80 flex-1 text-sm`}
           />
           {v.imageUrl ? (
             <Button size="sm" variant="ghost" onClick={() => setV({ ...v, imageUrl: "" })}>
-              Remove photo
+              Fjern bilde
             </Button>
           ) : null}
         </div>
@@ -125,7 +126,7 @@ function AquavitForm({
           </Button>
           {onCancel ? (
             <Button variant="ghost" onClick={onCancel}>
-              Cancel
+              Avbryt
             </Button>
           ) : null}
         </div>
@@ -159,14 +160,14 @@ function AquavitRow({
   };
 
   const status =
-    aquavit.roundStatus === "open" ? <Tag tone="pine">Open now</Tag> : aquavit.roundStatus === "closed" ? <Tag tone="wine">Tasted</Tag> : <Tag tone="dim">Not started</Tag>;
+    aquavit.roundStatus === "open" ? <Tag tone="pine">Åpen nå</Tag> : aquavit.roundStatus === "closed" ? <Tag tone="wine">Smakt</Tag> : <Tag tone="dim">Ikke startet</Tag>;
 
   return (
     <li className="bg-night/60 p-3">
       {editing ? (
         <AquavitForm
           initial={{ name: aquavit.name, description: aquavit.description ?? "", imageUrl: aquavit.imageUrl ?? "" }}
-          submitLabel="Save"
+          submitLabel="Lagre"
           busy={busy === "save"}
           onCancel={() => setEditing(false)}
           onSubmit={async (v) => {
@@ -186,21 +187,21 @@ function AquavitRow({
           {status}
           {aquavit.ratingCount ? (
             <span className="text-sm text-cream/70">
-              {aquavit.average?.toFixed(2)} · {aquavit.ratingCount} votes
+              {aquavit.average !== null ? dec(aquavit.average, 2) : "–"} · {aquavit.ratingCount} {aquavit.ratingCount === 1 ? "stemme" : "stemmer"}
             </span>
           ) : null}
           <div className="flex gap-1">
-            <Button size="sm" variant="ghost" disabled={index === 0} busy={busy === "move"} onClick={() => move(-1)} aria-label="Move up">
+            <Button size="sm" variant="ghost" disabled={index === 0} busy={busy === "move"} onClick={() => move(-1)} aria-label="Flytt opp">
               ↑
             </Button>
-            <Button size="sm" variant="ghost" disabled={index === count - 1} onClick={() => move(1)} aria-label="Move down">
+            <Button size="sm" variant="ghost" disabled={index === count - 1} onClick={() => move(1)} aria-label="Flytt ned">
               ↓
             </Button>
             <Button size="sm" variant="ghost" onClick={() => setEditing(true)}>
-              Edit
+              Rediger
             </Button>
             {aquavit.roundStatus === "not_started" ? (
-              <ConfirmButton size="sm" confirmLabel="Remove" busy={busy === "remove"} onConfirm={() => void act("remove", "aquavit.remove", { id: aquavit.id })}>
+              <ConfirmButton size="sm" confirmLabel="Fjern" busy={busy === "remove"} onConfirm={() => void act("remove", "aquavit.remove", { id: aquavit.id })}>
                 ✕
               </ConfirmButton>
             ) : null}
@@ -220,10 +221,10 @@ export function AquavitsTab({ state, refresh }: TabProps) {
   return (
     <div className="flex flex-col gap-6">
       {!finished ? (
-        <Section title="Add aquavit">
+        <Section title="Legg til akevitt">
           <AquavitForm
             initial={{ name: "", description: "", imageUrl: "" }}
-            submitLabel="+ Add aquavit"
+            submitLabel="+ Legg til akevitt"
             busy={busy === "add"}
             onSubmit={(v) => act("add", "aquavit.add", v)}
           />
@@ -233,9 +234,9 @@ export function AquavitsTab({ state, refresh }: TabProps) {
         </Section>
       ) : null}
 
-      <Section title={`Tasting order (${state.aquavits.length})`}>
+      <Section title={`Rekkefølge (${state.aquavits.length})`}>
         {state.aquavits.length === 0 ? (
-          <p className="text-cream/60">No aquavits yet. Add them above – they&apos;re tasted in this order.</p>
+          <p className="text-cream/60">Ingen akevitter ennå. Legg dem til over. De smakes i den rekkefølgen de står her.</p>
         ) : (
           <ol className="flex flex-col gap-2">
             {state.aquavits.map((a, i) => (
@@ -243,7 +244,7 @@ export function AquavitsTab({ state, refresh }: TabProps) {
             ))}
           </ol>
         )}
-        <p className="mt-3 text-xs text-cream/50">Aquavits can only be removed before their round has been opened. Names and photos can be fixed any time.</p>
+        <p className="mt-3 text-xs text-cream/50">En akevitt kan bare fjernes før runden dens er åpnet. Navn og bilder kan du rette når som helst.</p>
       </Section>
     </div>
   );

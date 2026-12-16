@@ -11,7 +11,7 @@ export function useSound() {
 export function MuteButton({ className = "" }: { className?: string }) {
   const s = useSound();
   const audible = s.globalEnabled && !s.localMuted;
-  const label = !s.globalEnabled ? "Sound off (admin)" : s.localMuted ? "Muted" : s.unlocked ? "Sound on" : "Tap for sound";
+  const label = !s.globalEnabled ? "Lyd av (admin)" : s.localMuted ? "Lyd av" : s.unlocked ? "Lyd på" : "Trykk for lyd";
 
   return (
     <button
@@ -26,7 +26,7 @@ export function MuteButton({ className = "" }: { className?: string }) {
       className={`inline-flex items-center gap-1.5 border-2 px-2.5 py-1 text-xs uppercase tracking-wider transition ${
         audible ? "border-gold/60 text-gold hover:bg-gold hover:text-night" : "border-cream/25 text-cream/60 hover:border-cream"
       } ${className}`}
-      aria-label={audible ? "Mute sound" : "Unmute sound"}
+      aria-label={audible ? "Slå av lyden" : "Slå på lyden"}
       aria-pressed={!audible}
       title={label}
     >

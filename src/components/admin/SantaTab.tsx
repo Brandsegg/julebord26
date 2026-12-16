@@ -11,18 +11,18 @@ export function SantaTab({ state, refresh }: TabProps) {
 
   return (
     <div className="flex flex-col gap-6">
-      <Section title={`Secret Santa participants: ${eligibleCount} / ${state.attendees.length}`}>
-        <p className="mb-3 text-cream/75">Tick who is in the Secret Santa. Only ticked attendees appear on the wheel.</p>
+      <Section title={`Med i hemmelig nisse: ${eligibleCount} av ${state.attendees.length}`}>
+        <p className="mb-3 text-cream/75">Kryss av for dem som er med. Bare de som er krysset av, havner på hjulet.</p>
         <div className="mb-3 flex flex-wrap gap-2">
           <Button size="sm" variant="ghost" busy={busy === "all"} onClick={() => void act("all", "attendee.setAllSecretSanta", { value: true })}>
-            Select all
+            Velg alle
           </Button>
           <Button size="sm" variant="ghost" busy={busy === "none"} onClick={() => void act("none", "attendee.setAllSecretSanta", { value: false })}>
-            Select none
+            Fjern alle
           </Button>
         </div>
         {state.attendees.length === 0 ? (
-          <p className="text-cream/60">No attendees yet – add them on the Attendees tab.</p>
+          <p className="text-cream/60">Ingen deltakere ennå. Legg dem til under Deltakere.</p>
         ) : (
           <ul className="grid gap-1.5 sm:grid-cols-2 lg:grid-cols-3">
             {state.attendees.map((a) => (
@@ -46,21 +46,21 @@ export function SantaTab({ state, refresh }: TabProps) {
         </div>
       </Section>
 
-      <Section title="The wheel">
-        <p className="mb-3 text-cream/75">Open the wheel on the big screen. While you&apos;re logged in, the spin and confirm buttons appear there.</p>
+      <Section title="Hjulet">
+        <p className="mb-3 text-cream/75">Åpne hjulet på storskjermen. Så lenge du er logget inn, dukker knappene for å snurre og bekrefte opp der.</p>
         <Link href="/secret-santa" className={buttonClass("gold", "lg")}>
-          🎡 Open the wheel
+          🎡 Åpne hjulet
         </Link>
-        {state.secretSanta.pending ? <p className="mt-3 text-gold">A spin is waiting for confirmation on the wheel page.</p> : null}
-        <h3 className="mt-6 mb-2 font-display text-sm uppercase tracking-widest text-cream/60">History</h3>
+        {state.secretSanta.pending ? <p className="mt-3 text-gold">Et resultat venter på å bli bekreftet på hjulsiden.</p> : null}
+        <h3 className="mt-6 mb-2 font-display text-sm uppercase tracking-widest text-cream/60">Historikk</h3>
         {history.length === 0 ? (
-          <p className="text-cream/50">No draws yet.</p>
+          <p className="text-cream/50">Ingen trekninger ennå.</p>
         ) : (
           <ul className="flex flex-col gap-1">
             {history.map((d) => (
               <li key={d.id} className={`flex justify-between px-3 py-1.5 ${d.status === "confirmed" ? "bg-night/60" : "text-cream/40 line-through"}`}>
                 <span>{d.winnerName}</span>
-                <span className="text-xs uppercase">{d.status}</span>
+                <span className="text-xs uppercase">{d.status === "confirmed" ? "bekreftet" : d.status === "discarded" ? "forkastet" : "venter"}</span>
               </li>
             ))}
           </ul>
@@ -68,8 +68,8 @@ export function SantaTab({ state, refresh }: TabProps) {
       </Section>
 
       <ResetBox
-        title="Reset Secret Santa"
-        description="Deletes all spins and results. Keeps attendees and who is ticked. Does not touch the tasting."
+        title="Nullstill hemmelig nisse"
+        description="Sletter alle spinn og resultater. Deltakerne og avkrysningene blir værende. Smakingen påvirkes ikke."
         action="reset.secretSanta"
         refresh={refresh}
       />

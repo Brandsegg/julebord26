@@ -8,12 +8,12 @@ import type { MyRating } from "@/lib/types";
 /** Submit or update a rating. Only succeeds while the aquavit's round is open. */
 export const POST = route(async (req: Request) => {
   const body = await readJson<{ deviceId?: unknown; aquavitId?: unknown; score?: unknown; comment?: unknown }>(req);
-  if (!isValidDeviceId(body.deviceId)) throw new HttpError(400, "Missing device id – reload the page and try again.");
-  if (!isUuid(body.aquavitId)) throw new HttpError(400, "Unknown aquavit.");
+  if (!isValidDeviceId(body.deviceId)) throw new HttpError(400, "Fant ikke enhets-ID. Last inn siden på nytt og prøv igjen.");
+  if (!isUuid(body.aquavitId)) throw new HttpError(400, "Ukjent akevitt.");
   const score = Number(body.score);
-  if (!Number.isInteger(score) || score < 1 || score > 10) throw new HttpError(400, "Pick a score from 1 to 10.");
+  if (!Number.isInteger(score) || score < 1 || score > 10) throw new HttpError(400, "Velg en karakter fra 1 til 10.");
   const comment = typeof body.comment === "string" ? body.comment.trim() : "";
-  if (comment.length > MAX_COMMENT) throw new HttpError(400, `Keep the comment under ${MAX_COMMENT} characters.`);
+  if (comment.length > MAX_COMMENT) throw new HttpError(400, `Kommentaren kan ha maks ${MAX_COMMENT} tegn.`);
 
   const session = await getSession();
   const row = check(

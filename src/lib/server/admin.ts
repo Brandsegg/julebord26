@@ -16,10 +16,10 @@ export async function requireAdmin(req: Request): Promise<void> {
   if (req.method !== "GET") {
     const type = req.headers.get("content-type") ?? "";
     if (!type.includes("application/json") && !type.includes("multipart/form-data")) {
-      throw new HttpError(415, "Unsupported request.");
+      throw new HttpError(415, "Forespørselen støttes ikke.");
     }
   }
-  if (!(await isAdmin())) throw new HttpError(401, "Admin login required (or your session expired).");
+  if (!(await isAdmin())) throw new HttpError(401, "Du må logge inn som admin (eller innloggingen har gått ut).");
 }
 
 export function clientIp(req: Request): string {

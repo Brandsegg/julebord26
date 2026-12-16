@@ -39,6 +39,6 @@ export async function getSession(): Promise<SessionRow> {
     .maybeSingle<SessionRow>();
   if (created.data) return created.data;
   const again = check(await db().from("party_sessions").select("*").eq("slug", slug).maybeSingle<SessionRow>());
-  if (!again) throw new HttpError(500, "Could not create the party session. Have the migrations been applied?");
+  if (!again) throw new HttpError(500, "Klarte ikke å opprette festen i databasen. Er migreringene kjørt?");
   return again;
 }

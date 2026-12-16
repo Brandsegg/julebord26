@@ -7,8 +7,8 @@ const bowlby = Bowlby_One({ weight: "400", subsets: ["latin"], variable: "--font
 const rubik = Rubik({ subsets: ["latin"], variable: "--font-rubik", display: "swap" });
 
 export const metadata: Metadata = {
-  title: "Christmas Party 2026",
-  description: "Secret Santa roulette and the great aquavit tasting.",
+  title: "Julebord 2026",
+  description: "Hjul for hemmelig nisse og den store akevittsmakingen.",
   robots: { index: false, follow: false },
 };
 
@@ -21,7 +21,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={`${bowlby.variable} ${rubik.variable}`}>
+    <html lang="nb" className={`${bowlby.variable} ${rubik.variable}`}>
       <body className="antialiased">
         <SoundUnlocker />
         {children}
