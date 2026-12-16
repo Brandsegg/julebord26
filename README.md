@@ -73,7 +73,7 @@ npx supabase start                # starts Postgres, Realtime, Storage…; appli
 npx supabase status               # prints API URL, anon key and service_role key for .env.local
 ```
 
-Use `API URL` → `NEXT_PUBLIC_SUPABASE_URL`, `anon key` → `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `service_role key` → `SUPABASE_SERVICE_ROLE_KEY`.
+Use `API URL` → `NEXT_PUBLIC_SUPABASE_URL`, `Publishable key` → `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `service_role key` → `SUPABASE_SERVICE_ROLE_KEY`.
 `npx supabase db reset` re-creates the local database from the migrations.
 
 ### Option B: the hosted Supabase project
@@ -87,7 +87,7 @@ See [Supabase setup](#supabase-setup) and put the hosted keys in `.env.local`.
 | Variable | Where | Description |
 | --- | --- | --- |
 | `NEXT_PUBLIC_SUPABASE_URL` | browser + server | Supabase project URL |
-| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | browser | Public **anon** key (or new **publishable** key `sb_publishable_…`). Only used for Realtime change signals; it can read nothing except `party_sessions` |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | browser | Public **publishable** key `sb_publishable_…` (the legacy name `NEXT_PUBLIC_SUPABASE_ANON_KEY` also works). Only used for Realtime change signals; it can read nothing except `party_sessions` |
 | `SUPABASE_SERVICE_ROLE_KEY` | **server only** | **service_role** key (or new **secret** key `sb_secret_…`). Never expose it, never prefix with `NEXT_PUBLIC_` |
 | `ADMIN_PIN` | server only | Exactly 4 digits |
 | `ADMIN_SESSION_SECRET` | server only | Long random string used to sign the admin cookie (`openssl rand -hex 32`) |
