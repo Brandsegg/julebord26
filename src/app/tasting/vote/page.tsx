@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import { AquavitFactsPhone } from "@/components/AquavitInfo";
 import { Leaderboard } from "@/components/Leaderboard";
 import { Button, ErrorNote, Loading, Shell, Tag, buttonClass, useAction } from "@/components/ui";
 import { api } from "@/lib/client/api";
@@ -41,7 +42,14 @@ function AquavitCard({ aquavit, total }: { aquavit: AquavitDTO; total: number })
         Akevitt {aquavit.position} av {total}
       </p>
       <h1 className="mt-1 font-display text-[clamp(2rem,9vw,3rem)] uppercase leading-none wrap-break-word">{aquavit.name}</h1>
-      {aquavit.imageUrl ? (
+      {aquavit.facts ? (
+        <>
+          <p className="mt-2 text-gold italic">{aquavit.facts.tagline}</p>
+          <div className="mt-4">
+            <AquavitFactsPhone aquavit={aquavit} facts={aquavit.facts} />
+          </div>
+        </>
+      ) : aquavit.imageUrl ? (
         <img src={aquavit.imageUrl} alt="" className="mt-4 max-h-[30vh] w-full bg-night/40 object-contain" loading="lazy" />
       ) : null}
       {aquavit.description ? <p className="mt-3 text-cream/80">{aquavit.description}</p> : null}

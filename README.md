@@ -29,7 +29,7 @@ Stack: **Next.js 16 (App Router) · TypeScript · Tailwind CSS 4 · Supabase (Po
 
 **Before guests arrive**
 1. Open `/admin` and log in with the PIN.
-2. **Aquavits** tab: add each aquavit (name, optional description and photo). Use ↑/↓ to set the tasting order.
+2. **Aquavits** tab: under **Fra Vinmonopolet**, click **+ Legg til** for this year's aquavits (Gullmunn, Gilde, Meir). They come with a photo and a full fact sheet from Vinmonopolet. Others can be added by hand (name, optional description and photo). Use ↑/↓ to set the tasting order.
 3. **Settings** tab: set the event date (used in the PDF). Use the ▶ buttons to test the sounds.
 4. Open `/tasting/screen` on the TV (laptop with HDMI is easiest) and **click once anywhere** so the browser allows sound.
 
@@ -39,7 +39,7 @@ Stack: **Next.js 16 (App Router) · TypeScript · Tailwind CSS 4 · Supabase (Po
 7. **Lock registration** (Attendees or Tasting tab).
 
 **Tasting**
-8. **Tasting** tab → **Start the tasting** → **Open #1**. Phones show the aquavit; the TV shows the live average and votes x/y.
+8. **Tasting** tab → **Start the tasting** → **Open #1**. Phones show the aquavit and its fact sheet. For aquavits with a fact sheet, the TV first shows a full-screen presentation (bottle, alcohol, price, colour, nose, taste, cask, ingredients). After 90 seconds, or once everyone has voted, it switches to the live average and votes x/y. The **Presentasjon / Live** buttons on the TV switch by hand.
 9. **Close round** when everyone has voted. Comments and the score distribution appear on the TV. Closed by mistake? Use **Undo close**.
 10. **Open #2**… repeat. Nothing advances automatically.
 11. After the last round, **Finish & reveal leaderboard**. The TV runs the reveal, then cycles between the leaderboard and the awards.

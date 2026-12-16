@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { AnimatedNumber } from "@/components/AnimatedNumber";
+import { AquavitFactsCompact, AquavitPresentation, BottleCard } from "@/components/AquavitInfo";
 import { AwardsGrid } from "@/components/Awards";
 import { Confetti } from "@/components/Confetti";
 import { Leaderboard } from "@/components/Leaderboard";
@@ -17,7 +18,7 @@ import type { AquavitDTO, PartyState, Results } from "@/lib/types";
 
 function Kicker({ children, tone = "gold" }: { children: React.ReactNode; tone?: "gold" | "candy" | "holly" }) {
   const bg = tone === "gold" ? "bg-gold text-night" : tone === "candy" ? "bg-candy text-night" : "bg-holly text-cream";
-  return <span className={`inline-block -rotate-2 px-[1vw] py-[0.4vh] font-display text-[2.2vh] uppercase tracking-widest ${bg}`}>{children}</span>;
+  return <span className={`inline-block self-start -rotate-2 px-[1vw] py-[0.4vh] font-display text-[2.2vh] uppercase tracking-widest ${bg}`}>{children}</span>;
 }
 
 function RegistrationView({ state }: { state: PartyState }) {
@@ -77,12 +78,59 @@ function AquavitVisual({ aquavit }: { aquavit: AquavitDTO }) {
   );
 }
 
-function RoundView({ state, aquavit }: { state: PartyState; aquavit: AquavitDTO }) {
+/** How long the fact-sheet presentation stays up after a round opens. */
+const PRESENTATION_MS = 90_000;
+
+type RoundMode = "presentation" | "live";
+
+/**
+ * An open round. Catalog aquavits open with a full-screen presentation, then
+ * switch to the live voting view after PRESENTATION_MS (timed from `openedAt`, so
+ * a reload lands in the same place) or once everyone has voted. The buttons
+ * switch by hand.
+ */
+function RoundView({ state, aquavit, serverNow }: { state: PartyState; aquavit: AquavitDTO; serverNow: () => number }) {
+  const facts = aquavit.facts;
+  const total = state.attendees.length;
+  const allVoted = total > 0 && aquavit.ratingCount >= total;
+  const openedAt = aquavit.openedAt ? Date.parse(aquavit.openedAt) : null;
+  const [picked, setPicked] = useState<RoundMode | null>(null);
+  const [timeUp, setTimeUp] = useState(() => openedAt === null || serverNow() - openedAt >= PRESENTATION_MS);
+
+  useEffect(() => {
+    if (timeUp || openedAt === null) return;
+    const t = setTimeout(() => setTimeUp(true), Math.max(0, openedAt + PRESENTATION_MS - serverNow()));
+    return () => clearTimeout(t);
+  }, [timeUp, openedAt, serverNow]);
+
+  if (!facts) return <LiveRoundView state={state} aquavit={aquavit} />;
+  const mode: RoundMode = picked ?? (timeUp || allVoted ? "live" : "presentation");
+
+  return (
+    <div className="relative h-full">
+      {mode === "presentation" ? (
+        <AquavitPresentation aquavit={aquavit} facts={facts} total={state.aquavits.length} votes={aquavit.ratingCount} voters={total} />
+      ) : (
+        <LiveRoundView state={state} aquavit={aquavit} />
+      )}
+      <div className="absolute right-[4vw] bottom-[0.6vh] flex gap-[0.6vw] text-[1.6vh] uppercase">
+        {(["presentation", "live"] as const).map((m) => (
+          <button key={m} type="button" onClick={() => setPicked(m)} className={`px-[0.8vw] py-[0.3vh] ${mode === m ? "bg-gold text-night" : "bg-coal/80 text-cream/70"}`}>
+            {m === "presentation" ? "Presentasjon" : "Live"}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function LiveRoundView({ state, aquavit }: { state: PartyState; aquavit: AquavitDTO }) {
   const voteUrl = useAbsoluteUrl("/tasting/vote");
   const total = state.attendees.length;
   const voted = new Set(state.openRound?.votedAttendeeIds ?? []);
   const waiting = state.attendees.filter((a) => !voted.has(a.id));
   const pct = total ? Math.min(100, (aquavit.ratingCount / total) * 100) : 0;
+  const facts = aquavit.facts;
 
   return (
     <div className="grid h-full grid-cols-[1.15fr_1fr] gap-[4vw] px-[4vw] pb-[3vh]">
@@ -90,10 +138,21 @@ function RoundView({ state, aquavit }: { state: PartyState; aquavit: AquavitDTO 
         <Kicker tone="holly">
           Akevitt {aquavit.position} av {state.aquavits.length} · smakes nå
         </Kicker>
-        <h1 className="mt-[2vh] font-display text-[clamp(4vh,11vh,14vw)] uppercase leading-[0.88] wrap-break-word">{aquavit.name}</h1>
-        <div className="mt-[3vh]">
-          <AquavitVisual aquavit={aquavit} />
-        </div>
+        <h1
+          className={`mt-[2vh] font-display uppercase leading-[0.88] wrap-break-word ${facts ? "text-[clamp(4vh,8.5vh,11vw)]" : "text-[clamp(4vh,11vh,14vw)]"}`}
+        >
+          {aquavit.name}
+        </h1>
+        {facts ? (
+          <div className="mt-[3vh] grid grid-cols-[auto_1fr] items-center gap-[2vw]">
+            <BottleCard src={aquavit.imageUrl ?? facts.image} blend={aquavit.imageUrl === facts.image} className="h-[44vh] w-[min(13vw,18vh)] -rotate-2" />
+            <AquavitFactsCompact facts={facts} />
+          </div>
+        ) : (
+          <div className="mt-[3vh]">
+            <AquavitVisual aquavit={aquavit} />
+          </div>
+        )}
         {aquavit.description ? <p className="mt-[2vh] line-clamp-3 text-[2.8vh] text-cream/80">{aquavit.description}</p> : null}
       </div>
 
@@ -329,7 +388,7 @@ function useScreenSounds(state: PartyState | null) {
 }
 
 export default function ScreenPage() {
-  const { state, live, error } = useParty();
+  const { state, live, error, serverNow } = useParty();
   const sound = useSound();
   useScreenSounds(state);
 
@@ -366,7 +425,7 @@ export default function ScreenPage() {
       );
     } else if (s.tastingStatus === "in_progress") {
       body = open ? (
-        <RoundView key={open.id} state={state} aquavit={open} />
+        <RoundView key={open.id} state={state} aquavit={open} serverNow={serverNow} />
       ) : lastClosed ? (
         <ResultView key={lastClosed.id} state={state} aquavit={lastClosed} />
       ) : (

@@ -1,7 +1,9 @@
 "use client";
 
 import { useRef, useState, type FormEvent } from "react";
+import { BottleCard } from "@/components/AquavitInfo";
 import { Button, ConfirmButton, ErrorNote, Tag } from "@/components/ui";
+import { AQUAVIT_CATALOG } from "@/lib/aquavit-catalog";
 import { ApiError } from "@/lib/client/api";
 import { dec } from "@/lib/format";
 import { MAX_AQUAVIT_NAME, MAX_DESCRIPTION, MAX_IMAGE_BYTES } from "@/lib/limits";
@@ -184,6 +186,11 @@ function AquavitRow({
             <p className="font-display text-lg uppercase">{aquavit.name}</p>
             {aquavit.description ? <p className="truncate text-sm text-cream/60">{aquavit.description}</p> : null}
           </div>
+          {aquavit.facts ? (
+            <a href={aquavit.facts.url} target="_blank" rel="noreferrer" title="Navnet er koblet til et faktaark fra Vinmonopolet">
+              <Tag tone="gold">Faktaark ✓</Tag>
+            </a>
+          ) : null}
           {status}
           {aquavit.ratingCount ? (
             <span className="text-sm text-cream/70">
@@ -218,8 +225,38 @@ export function AquavitsTab({ state, refresh }: TabProps) {
   const ids = state.aquavits.map((a) => a.id);
   const finished = state.session.tastingStatus === "finished";
 
+  const linked = new Set(state.aquavits.map((a) => a.facts?.key));
+
   return (
     <div className="flex flex-col gap-6">
+      {!finished ? (
+        <Section title="Fra Vinmonopolet">
+          <p className="mb-3 text-sm text-cream/60">
+            Årets akevitter med faktaark: bilde, alkohol, pris, lukt, smak, lagring og mer. Det vises som en presentasjon på storskjermen og på mobilene når runden åpnes.
+          </p>
+          <ul className="grid gap-2 md:grid-cols-3">
+            {AQUAVIT_CATALOG.map((c) => (
+              <li key={c.key} className="flex items-center gap-3 bg-night/60 p-3">
+                <BottleCard src={c.image} blend className="h-20 w-10 shrink-0" />
+                <div className="min-w-0 flex-1">
+                  <p className="font-display uppercase leading-tight">{c.name}</p>
+                  <p className="text-xs text-cream/60">
+                    {dec(c.abv, 0)} % · {c.volumeCl} cl · {dec(c.priceNok, 2)} kr
+                  </p>
+                </div>
+                {linked.has(c.key) ? (
+                  <Tag tone="pine">Lagt til</Tag>
+                ) : (
+                  <Button size="sm" busy={busy === `catalog-${c.key}`} onClick={() => void act(`catalog-${c.key}`, "aquavit.add", { name: c.name, description: "", imageUrl: "" })}>
+                    + Legg til
+                  </Button>
+                )}
+              </li>
+            ))}
+          </ul>
+        </Section>
+      ) : null}
+
       {!finished ? (
         <Section title="Legg til akevitt">
           <AquavitForm

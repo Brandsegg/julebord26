@@ -28,11 +28,47 @@ export interface CommentDTO {
   comment: string;
 }
 
+/** Fact sheet for a known aquavit (see lib/aquavit-catalog.ts). */
+export interface AquavitFacts {
+  key: string;
+  /** Name used when the admin adds it from the catalog. */
+  name: string;
+  /** Lower-case words that must all appear in an aquavit's name to link it. */
+  match: string[];
+  /** Bottle photo under /public. */
+  image: string;
+  /** One-liner from the label. */
+  tagline: string;
+  producer: string;
+  origin: string;
+  vintage: string | null;
+  style: string;
+  /** Percent alcohol by volume. */
+  abv: number;
+  /** Grams per litre. */
+  sugar: number;
+  volumeCl: number;
+  priceNok: number;
+  color: string;
+  smell: string;
+  taste: string;
+  method: string;
+  ingredients: string;
+  foodPairing: string[];
+  /** Vinmonopolet's characteristics, each on a scale of 0–12. */
+  scales: { fullness: number; cask: number; spice: number };
+  productNumber: string;
+  url: string;
+}
+
 export interface AquavitDTO {
   id: string;
   name: string;
   description: string | null;
+  /** The uploaded photo, or the catalog's bottle photo when none was uploaded. */
   imageUrl: string | null;
+  /** Fact sheet when the name matches a catalog entry. */
+  facts: AquavitFacts | null;
   displayOrder: number;
   /** 1-based position in the tasting order. */
   position: number;

@@ -1,4 +1,5 @@
 import "server-only";
+import { findCatalogEntry } from "@/lib/aquavit-catalog";
 import { check } from "@/lib/errors";
 import { buildResults } from "@/lib/stats";
 import type { AquavitDTO, DrawDTO, PartyState, WheelCandidate } from "@/lib/types";
@@ -112,11 +113,13 @@ export function toPartyState(data: PartyData, isAdmin: boolean): PartyState {
     const mine = ratings.filter((r) => r.aquavit_id === a.id && nameOf.has(r.attendee_id));
     const closed = a.round_status === "closed";
     const distribution = closed ? Array.from({ length: 10 }, (_, s) => mine.filter((r) => r.score === s + 1).length) : null;
+    const facts = findCatalogEntry(a.name);
     return {
       id: a.id,
       name: a.name,
       description: a.description,
-      imageUrl: a.image_url,
+      imageUrl: a.image_url ?? facts?.image ?? null,
+      facts,
       displayOrder: a.display_order,
       position: i + 1,
       roundStatus: a.round_status,
