@@ -1,0 +1,389 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import { AnimatedNumber } from "@/components/AnimatedNumber";
+import { AwardsGrid } from "@/components/Awards";
+import { Confetti } from "@/components/Confetti";
+import { Leaderboard } from "@/components/Leaderboard";
+import { useSound } from "@/components/MuteButton";
+import { QrCode, isLocalUrl, useAbsoluteUrl } from "@/components/QrCode";
+import { ErrorNote, Loading, Shell } from "@/components/ui";
+import { play } from "@/lib/client/sound";
+import { useParty } from "@/lib/client/useParty";
+import type { AquavitDTO, PartyState, Results } from "@/lib/types";
+
+// All sizes use vh/vw so the screen fills a TV/projector without scrolling.
+
+function Kicker({ children, tone = "gold" }: { children: React.ReactNode; tone?: "gold" | "candy" | "holly" }) {
+  const bg = tone === "gold" ? "bg-gold text-night" : tone === "candy" ? "bg-candy text-night" : "bg-holly text-cream";
+  return <span className={`inline-block -rotate-2 px-[1vw] py-[0.4vh] font-display text-[2.2vh] uppercase tracking-widest ${bg}`}>{children}</span>;
+}
+
+function RegistrationView({ state }: { state: PartyState }) {
+  const joinUrl = useAbsoluteUrl("/tasting/join");
+  return (
+    <div className="grid h-full grid-cols-[1.3fr_1fr] items-center gap-[4vw] px-[4vw]">
+      <div>
+        <Kicker>Christmas aquavit tasting</Kicker>
+        <h1 className="mt-[2vh] font-display text-[11vh] uppercase leading-[0.9]">
+          Scan to <span className="text-gold">join</span>
+        </h1>
+        <p className="mt-[2vh] text-[3vh] text-cream/75">Point your phone camera at the code. Enter your name. Done.</p>
+        <p className="mt-[4vh] font-display text-[14vh] leading-none text-gold tabular-nums">
+          {state.attendees.length}
+          <span className="ml-[1vw] text-[4vh] text-cream">{state.attendees.length === 1 ? "taster" : "tasters"} in</span>
+        </p>
+        <div className="mt-[2vh] flex max-h-[24vh] flex-wrap gap-[0.6vw] overflow-hidden">
+          {state.attendees.map((a) => (
+            <span key={a.id} className="animate-pop-in bg-coal px-[0.8vw] py-[0.4vh] text-[2.4vh]">
+              {a.name}
+            </span>
+          ))}
+        </div>
+      </div>
+      <div className="flex flex-col items-center">
+        <div className="w-[min(36vw,64vh)] rotate-1 bg-cream p-[1vh]">
+          <QrCode url={joinUrl} />
+        </div>
+        {isLocalUrl(joinUrl) ? (
+          <p className="mt-[1vh] max-w-[34vw] text-center text-[1.8vh] text-candy">
+            ⚠️ This QR points to localhost – phones can&apos;t reach it. Set NEXT_PUBLIC_SITE_URL or open the deployed URL.
+          </p>
+        ) : null}
+      </div>
+    </div>
+  );
+}
+
+function WaitingView({ state, title, subtitle }: { state: PartyState; title: string; subtitle: string }) {
+  return (
+    <div className="flex h-full flex-col items-center justify-center gap-[3vh] px-[4vw] text-center">
+      <span className="animate-wobble text-[16vh] leading-none">🥃</span>
+      <h1 className="font-display text-[9vh] uppercase leading-none">{title}</h1>
+      <p className="text-[3.2vh] text-cream/75">{subtitle}</p>
+      <p className="font-display text-[3vh] uppercase text-gold">
+        {state.attendees.length} tasters · {state.aquavits.length} aquavits
+      </p>
+    </div>
+  );
+}
+
+function AquavitVisual({ aquavit }: { aquavit: AquavitDTO }) {
+  return aquavit.imageUrl ? (
+    <img src={aquavit.imageUrl} alt="" className="max-h-[38vh] w-full object-contain" />
+  ) : (
+    <div className="flex h-[26vh] items-center justify-center text-[20vh] leading-none">🍾</div>
+  );
+}
+
+function RoundView({ state, aquavit }: { state: PartyState; aquavit: AquavitDTO }) {
+  const voteUrl = useAbsoluteUrl("/tasting/vote");
+  const total = state.attendees.length;
+  const voted = new Set(state.openRound?.votedAttendeeIds ?? []);
+  const waiting = state.attendees.filter((a) => !voted.has(a.id));
+  const pct = total ? Math.min(100, (aquavit.ratingCount / total) * 100) : 0;
+
+  return (
+    <div className="grid h-full grid-cols-[1.15fr_1fr] gap-[4vw] px-[4vw] pb-[3vh]">
+      <div className="flex min-w-0 flex-col justify-center">
+        <Kicker tone="holly">
+          Aquavit {aquavit.position} of {state.aquavits.length} · now tasting
+        </Kicker>
+        <h1 className="mt-[2vh] font-display text-[clamp(4vh,11vh,14vw)] uppercase leading-[0.88] wrap-break-word">{aquavit.name}</h1>
+        <div className="mt-[3vh]">
+          <AquavitVisual aquavit={aquavit} />
+        </div>
+        {aquavit.description ? <p className="mt-[2vh] line-clamp-3 text-[2.8vh] text-cream/80">{aquavit.description}</p> : null}
+      </div>
+
+      <div className="flex min-w-0 flex-col justify-center gap-[3vh]">
+        <div className="bg-coal p-[3vh]">
+          <p className="font-display text-[2.4vh] uppercase tracking-widest text-cream/60">Live average</p>
+          <p className="font-display leading-none text-gold">
+            {aquavit.average === null ? (
+              <span className="text-[20vh]">–</span>
+            ) : (
+              <AnimatedNumber value={aquavit.average} className="text-[20vh]" />
+            )}
+            <span className="ml-[1vw] text-[5vh] text-cream/70">/ 10</span>
+          </p>
+        </div>
+
+        <div>
+          <div className="flex items-baseline justify-between font-display uppercase">
+            <span className="text-[2.6vh] text-cream/60">Votes</span>
+            <span className="text-[6vh] tabular-nums">
+              {aquavit.ratingCount} <span className="text-cream/50">/ {total}</span>
+            </span>
+          </div>
+          <div className="mt-[1vh] h-[3vh] bg-ash">
+            <div className="h-full bg-holly transition-[width] duration-700" style={{ width: `${pct}%` }} />
+          </div>
+        </div>
+
+        <div className="flex items-end justify-between gap-[2vw]">
+          <div className="min-w-0">
+            {waiting.length === 0 && total > 0 ? (
+              <p className="font-display text-[3.4vh] uppercase text-holly">Everyone has voted! 🎉</p>
+            ) : (
+              <>
+                <p className="text-[2vh] uppercase tracking-widest text-cream/50">Still sipping</p>
+                <div className="mt-[0.6vh] flex max-h-[14vh] flex-wrap gap-[0.5vw] overflow-hidden">
+                  {waiting.map((a) => (
+                    <span key={a.id} className="bg-wine/60 px-[0.6vw] py-[0.3vh] text-[2.2vh]">
+                      {a.name}
+                    </span>
+                  ))}
+                </div>
+              </>
+            )}
+          </div>
+          <div className="w-[12vh] shrink-0 text-center">
+            <QrCode url={voteUrl} />
+            <p className="text-[1.4vh] uppercase text-cream/50">Lost your page?</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function Distribution({ counts }: { counts: number[] }) {
+  const max = Math.max(1, ...counts);
+  return (
+    <div className="flex h-[16vh] items-end gap-[0.5vw]">
+      {counts.map((c, i) => (
+        <div key={i} className="flex flex-1 flex-col items-center justify-end gap-[0.4vh]">
+          {c ? <span className="text-[1.8vh] tabular-nums text-cream/70">{c}</span> : null}
+          <div
+            className={`w-full ${i >= 7 ? "bg-holly" : i >= 4 ? "bg-gold" : "bg-wine"}`}
+            style={{ height: `${(c / max) * 11}vh`, minHeight: c ? "0.6vh" : 0 }}
+          />
+          <span className="font-display text-[1.8vh] text-cream/60">{i + 1}</span>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function ResultView({ state, aquavit }: { state: PartyState; aquavit: AquavitDTO }) {
+  const next = state.aquavits.find((a) => a.roundStatus === "not_started");
+  const comments = aquavit.comments;
+  const dense = comments.length > 8;
+  return (
+    <div className="grid h-full grid-cols-[1fr_1.25fr] gap-[4vw] px-[4vw] pb-[3vh]">
+      <div className="flex min-w-0 flex-col justify-center">
+        <Kicker tone="candy">Round {aquavit.position} · results</Kicker>
+        <h1 className="mt-[2vh] font-display text-[9vh] uppercase leading-[0.9] wrap-break-word">{aquavit.name}</h1>
+        <p className="mt-[2vh] font-display leading-none text-gold">
+          <span className="text-[17vh] tabular-nums">{aquavit.average === null ? "–" : aquavit.average.toFixed(1)}</span>
+          <span className="ml-[1vw] text-[4.5vh] text-cream/70">/ 10</span>
+        </p>
+        <p className="text-[2.6vh] text-cream/70">
+          from {aquavit.ratingCount} vote{aquavit.ratingCount === 1 ? "" : "s"}
+        </p>
+        {aquavit.distribution ? (
+          <div className="mt-[3vh]">
+            <Distribution counts={aquavit.distribution} />
+          </div>
+        ) : null}
+        <p className="mt-[3vh] font-display text-[2.8vh] uppercase text-cream/80">
+          {next ? (
+            <>
+              Next up: aquavit <span className="text-gold">{next.position}</span> of {state.aquavits.length}
+            </>
+          ) : (
+            "That was the last one… the grand finale awaits!"
+          )}
+        </p>
+      </div>
+      <div className="flex min-w-0 flex-col justify-center">
+        <p className="mb-[1.5vh] font-display text-[2.4vh] uppercase tracking-widest text-cream/60">What people said</p>
+        {comments.length === 0 ? (
+          <p className="text-[3vh] text-cream/50">Nobody had anything to say. Speechless – or just thirsty.</p>
+        ) : (
+          <div className={`max-h-[75vh] overflow-hidden ${dense ? "columns-2 gap-[1.5vw]" : "flex flex-col gap-[1.4vh]"}`}>
+            {comments.map((c, i) => (
+              <figure
+                key={i}
+                className={`mb-[1.4vh] break-inside-avoid animate-rise bg-coal ${dense ? "p-[1.2vh]" : "p-[1.8vh]"} ${i % 2 ? "rotate-[0.6deg]" : "-rotate-[0.6deg]"}`}
+                style={{ animationDelay: `${i * 90}ms` }}
+              >
+                <blockquote className={dense ? "text-[2.1vh]" : "text-[3vh]"}>“{c.comment}”</blockquote>
+                <figcaption className={`mt-[0.6vh] font-display uppercase text-gold ${dense ? "text-[1.6vh]" : "text-[2vh]"}`}>
+                  {c.attendeeName} · {c.score}/10
+                </figcaption>
+              </figure>
+            ))}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function FinaleView({ results, witnessed }: { results: Results; witnessed: boolean }) {
+  const n = results.leaderboard.length;
+  const [revealed, setRevealed] = useState(0);
+  const [slide, setSlide] = useState<"board" | "awards">("board");
+  const [run, setRun] = useState(0);
+
+  // Reveal last place first, one row at a time, after a drumroll.
+  useEffect(() => {
+    if (witnessed || run > 0) play("reveal");
+    let count = 0;
+    let timer: ReturnType<typeof setTimeout>;
+    const tick = () => {
+      count += 1;
+      setRevealed(count);
+      if (count < n) timer = setTimeout(tick, count >= n - 3 ? 1600 : 900);
+      else play("fanfare");
+    };
+    timer = setTimeout(tick, 1800);
+    return () => clearTimeout(timer);
+  }, [n, run, witnessed]);
+
+  // Alternate between leaderboard and awards once everything is revealed.
+  const done = revealed >= n;
+  useEffect(() => {
+    if (!done || results.awards.length === 0) return;
+    const t = setTimeout(() => setSlide((s) => (s === "board" ? "awards" : "board")), slide === "board" ? 25_000 : 30_000);
+    return () => clearTimeout(t);
+  }, [done, slide, results.awards.length]);
+
+  const winner = results.leaderboard[0];
+
+  return (
+    <div className="flex h-full flex-col px-[4vw] pb-[2vh]">
+      {done && winner && winner.average !== null ? <Confetti burstKey={`finale-${run}`} count={140} /> : null}
+      <div className="flex items-end justify-between gap-[2vw]">
+        <div>
+          <Kicker>The results are in</Kicker>
+          <h1 className="mt-[1vh] font-display text-[7.5vh] uppercase leading-none">
+            {slide === "board" ? (
+              <>
+                Final <span className="text-gold">leaderboard</span>
+              </>
+            ) : (
+              <>
+                Awards <span className="text-candy">&amp; shame</span>
+              </>
+            )}
+          </h1>
+        </div>
+        <div className="flex gap-[0.6vw] text-[1.8vh] uppercase">
+          <button type="button" onClick={() => setSlide("board")} className={`px-[0.8vw] py-[0.5vh] ${slide === "board" ? "bg-gold text-night" : "bg-coal"}`}>
+            Leaderboard
+          </button>
+          <button type="button" onClick={() => setSlide("awards")} className={`px-[0.8vw] py-[0.5vh] ${slide === "awards" ? "bg-gold text-night" : "bg-coal"}`}>
+            Awards
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setSlide("board");
+              setRevealed(0);
+              setRun((r) => r + 1);
+            }}
+            className="bg-coal px-[0.8vw] py-[0.5vh]"
+          >
+            ↺ Replay
+          </button>
+        </div>
+      </div>
+      <div className="mt-[2.5vh] min-h-0 flex-1 overflow-hidden">
+        {slide === "board" ? (
+          <Leaderboard entries={results.leaderboard} revealed={revealed} big />
+        ) : (
+          <AwardsGrid awards={results.awards} big />
+        )}
+      </div>
+      {slide === "board" && done ? (
+        <p className="mt-[1vh] text-[1.8vh] text-cream/50">
+          {results.overall.ratingCount} ratings from {results.overall.raterCount} tasters · overall average{" "}
+          {results.overall.average !== null ? results.overall.average.toFixed(2) : "–"}
+          {results.leaderboard.some((e) => e.tied) ? " · “=” means tied on average" : ""}
+        </p>
+      ) : null}
+    </div>
+  );
+}
+
+/** Plays sounds for live events the big screen witnesses (not on first load). */
+function useScreenSounds(state: PartyState | null) {
+  const prev = useRef<{ open: string | null; votes: number; attendees: number; status: string } | null>(null);
+  useEffect(() => {
+    if (!state) return;
+    const open = state.aquavits.find((a) => a.roundStatus === "open") ?? null;
+    const now = { open: open?.id ?? null, votes: open?.ratingCount ?? 0, attendees: state.attendees.length, status: state.session.tastingStatus };
+    const p = prev.current;
+    if (p) {
+      if (now.open && now.open !== p.open) play("bell");
+      else if (!now.open && p.open) play("drumroll");
+      else if (now.open && now.votes > p.votes) play("pop");
+      if (now.status === "setup" && now.attendees > p.attendees) play("pop");
+    }
+    prev.current = now;
+  }, [state]);
+}
+
+export default function ScreenPage() {
+  const { state, live, error } = useParty();
+  const sound = useSound();
+  useScreenSounds(state);
+
+  // Was the "finished" transition seen live (→ play the reveal sound)?
+  const seenStatus = useRef<string | null>(null);
+  const [finaleWitnessed, setFinaleWitnessed] = useState(false);
+  useEffect(() => {
+    if (!state) return;
+    if (seenStatus.current && seenStatus.current !== "finished" && state.session.tastingStatus === "finished") setFinaleWitnessed(true);
+    seenStatus.current = state.session.tastingStatus;
+  }, [state]);
+
+  let body: React.ReactNode;
+  if (!state) {
+    body = error ? (
+      <div className="mx-auto max-w-xl p-6">
+        <ErrorNote>{error}</ErrorNote>
+      </div>
+    ) : (
+      <Loading />
+    );
+  } else {
+    const s = state.session;
+    const open = state.aquavits.find((a) => a.roundStatus === "open");
+    const lastClosed = state.aquavits
+      .filter((a) => a.roundStatus === "closed")
+      .sort((a, b) => (b.closedAt ?? "").localeCompare(a.closedAt ?? ""))[0];
+
+    if (s.tastingStatus === "setup") {
+      body = s.registrationOpen ? (
+        <RegistrationView state={state} />
+      ) : (
+        <WaitingView state={state} title="Registration closed" subtitle="Glasses at the ready. The first aquavit is coming up shortly." />
+      );
+    } else if (s.tastingStatus === "in_progress") {
+      body = open ? (
+        <RoundView key={open.id} state={state} aquavit={open} />
+      ) : lastClosed ? (
+        <ResultView key={lastClosed.id} state={state} aquavit={lastClosed} />
+      ) : (
+        <WaitingView state={state} title={`Aquavit 1 of ${state.aquavits.length}`} subtitle="Coming up. Get your glasses ready!" />
+      );
+    } else if (state.results) {
+      body = <FinaleView results={state.results} witnessed={finaleWitnessed} />;
+    } else {
+      body = <Loading />;
+    }
+  }
+
+  return (
+    <Shell live={live} title="Christmas aquavit tasting" back={{ href: "/tasting", label: "Exit" }} className="h-[calc(100dvh-3.5rem)]">
+      {body}
+      {sound.globalEnabled && !sound.localMuted && !sound.unlocked ? (
+        <p className="fixed bottom-3 left-3 z-30 bg-coal/90 px-3 py-1 text-xs uppercase tracking-wider text-cream/70">🔈 Click anywhere to enable sound</p>
+      ) : null}
+    </Shell>
+  );
+}

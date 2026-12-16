@@ -1,0 +1,119 @@
+@import "tailwindcss";
+
+/* ─── Design tokens ──────────────────────────────────────────────────────────
+   Dark, warm, festive. Burgundy + pine + gold, a candy accent, cream text.
+   Square-ish corners, hard borders, offset "sticker" blocks instead of soft
+   shadows and gradients. */
+@theme inline {
+  --color-night: #0d090b;
+  --color-coal: #1a1215;
+  --color-ash: #2a1f23;
+  --color-wine: #9e1c38;
+  --color-burgundy: #5c0d20;
+  --color-pine: #0f3b2b;
+  --color-holly: #1f8a57;
+  --color-gold: #f2c14e;
+  --color-amber: #d9902b;
+  --color-cream: #f7eedd;
+  --color-candy: #ff4f6d;
+  --color-frost: #a9e2ee;
+
+  --font-display: var(--font-bowlby), "Arial Black", Impact, sans-serif;
+  --font-sans: var(--font-rubik), system-ui, sans-serif;
+
+  --animate-wobble: wobble 3.2s ease-in-out infinite;
+  --animate-pop-in: pop-in 0.45s cubic-bezier(0.2, 1.6, 0.4, 1) both;
+  --animate-rise: rise 0.6s cubic-bezier(0.2, 0.9, 0.3, 1) both;
+  --animate-pulse-gold: pulse-gold 1.6s ease-in-out infinite;
+  --animate-shake: shake 0.4s ease-in-out;
+}
+
+@keyframes wobble {
+  0%, 100% { transform: rotate(-2deg); }
+  50% { transform: rotate(2deg); }
+}
+@keyframes pop-in {
+  0% { transform: scale(0.4) rotate(-6deg); opacity: 0; }
+  100% { transform: scale(1) rotate(0); opacity: 1; }
+}
+@keyframes rise {
+  0% { transform: translateY(24px); opacity: 0; }
+  100% { transform: translateY(0); opacity: 1; }
+}
+@keyframes pulse-gold {
+  0%, 100% { box-shadow: 0 0 0 0 rgb(242 193 78 / 0.55); }
+  50% { box-shadow: 0 0 0 14px rgb(242 193 78 / 0); }
+}
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-6px); }
+  75% { transform: translateX(6px); }
+}
+@keyframes snow-fall {
+  0% { transform: translate3d(0, -10vh, 0); }
+  100% { transform: translate3d(var(--drift, 20px), 110vh, 0); }
+}
+@keyframes confetti-fall {
+  0% { transform: translate3d(0, -10vh, 0) rotate(0); opacity: 1; }
+  100% { transform: translate3d(var(--drift, 0), 105vh, 0) rotate(var(--spin, 720deg)); opacity: 0.9; }
+}
+
+html {
+  background: var(--color-night);
+  color: var(--color-cream);
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  min-height: 100dvh;
+  font-family: var(--font-sans);
+  /* Subtle festive texture: tiny gold dots, no gradients-for-the-sake-of-it. */
+  background-image: radial-gradient(rgb(242 193 78 / 0.07) 1px, transparent 1px);
+  background-size: 22px 22px;
+}
+
+::selection {
+  background: var(--color-gold);
+  color: var(--color-night);
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-gold);
+  outline-offset: 2px;
+}
+
+/* Chunky sticker block: hard offset border instead of a blurry shadow. */
+.sticker {
+  border: 3px solid var(--color-night);
+  box-shadow: 6px 6px 0 0 var(--color-night);
+}
+
+.snowflake {
+  position: absolute;
+  top: 0;
+  color: rgb(247 238 221 / 0.55);
+  animation: snow-fall linear infinite;
+  will-change: transform;
+}
+
+.confetti-piece {
+  position: absolute;
+  top: 0;
+  width: 10px;
+  height: 16px;
+  animation: confetti-fall 2.8s cubic-bezier(0.25, 0.6, 0.4, 1) forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .snowflake,
+  .confetti-piece {
+    display: none;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
