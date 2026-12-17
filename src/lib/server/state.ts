@@ -1,5 +1,5 @@
 import "server-only";
-import { findCatalogEntry } from "@/lib/aquavit-catalog";
+import { findCatalogEntry, findDrink } from "@/lib/aquavit-catalog";
 import { check } from "@/lib/errors";
 import { buildResults } from "@/lib/stats";
 import type { AquavitDTO, DrawDTO, PartyState, WheelCandidate } from "@/lib/types";
@@ -120,6 +120,7 @@ export function toPartyState(data: PartyData, isAdmin: boolean): PartyState {
       description: a.description,
       imageUrl: a.image_url ?? facts?.image ?? null,
       facts,
+      drink: findDrink(a.name),
       displayOrder: a.display_order,
       position: i + 1,
       roundStatus: a.round_status,

@@ -3,7 +3,7 @@
 // linked to an entry by its name (see `findCatalogEntry`), so no extra columns are
 // needed: add it with the name below, or any name that contains the match words.
 
-import type { AquavitFacts } from "./types";
+import type { AquavitFacts, DrinkInfo } from "./types";
 
 export const AQUAVIT_CATALOG: AquavitFacts[] = [
   {
@@ -37,22 +37,22 @@ export const AQUAVIT_CATALOG: AquavitFacts[] = [
     image: "/aquavits/gilde-juleaquavit-2026.jpg",
     tagline: "Den originale norske juleaquaviten, siden 1988",
     producer: "Arcus",
-    origin: "Nittedal, Akershus, Norge",
+    origin: "Norge",
     vintage: "2026",
     style: "Akevitt, brun",
     abv: 40,
     sugar: 8.5,
-    volumeCl: 100,
-    priceNok: 689.9,
+    volumeCl: 70,
+    priceNok: 489.9,
     color: "Middels dyp gyllengul.",
     smell: "Nyansert og karvepreget aroma med innslag av sitrus, anis, vanilje og fat.",
     taste: "Rund med fokusert preg av karve, anis og vanilje, integrerte sherryfattoner og litt sødme.",
-    method: "Blanding av krydderdestillat der 1/3 er lagret minst 1 år, 1/3 minst 2 år og 1/3 etter soleraprinsippet.",
-    ingredients: "Vann, nøytral potetsprit, krydderdestillat (karve, fennikel, anis, korianderfrø, paradiskorn), vin (sherry), sukker",
+    method: "Krydderdestillat/-uttrekk tilsettes potetsprit før lagring. 2,5 år på fat.",
+    ingredients: "Poteter, krydder",
     foodPairing: ["Lam og sau", "Svin"],
     scales: { fullness: 7, cask: 8, spice: 8 },
-    productNumber: "165101",
-    url: "https://www.vinmonopolet.no/Land/Norge/Akershus/Nittedal/Gilde-Juleaquavit-2026/p/165101",
+    productNumber: "1230201",
+    url: "https://www.vinmonopolet.no/Land/Norge/Gilde-Juleaquavit-2026/p/1230201",
   },
   {
     key: "meir-jul",
@@ -78,6 +78,66 @@ export const AQUAVIT_CATALOG: AquavitFacts[] = [
     productNumber: "12098101",
     url: "https://www.vinmonopolet.no/Land/Norge/Akershus/Vestby/Meir-Jul-Aquavit/p/12098101",
   },
+  {
+    key: "arvesolvet-jule-2026",
+    name: "Arvesølvet Juleaquavit 2026",
+    match: ["arvesølvet"],
+    image: "/aquavits/arvesolvet-juleaquavit-2026.jpg",
+    tagline: "Fatlagret norsk potetsprit, krydder og vekster",
+    producer: "Det Norske Brenneri",
+    origin: "Grimstad, Agder, Norge",
+    vintage: "2026",
+    style: "Akevitt, brun",
+    abv: 40,
+    sugar: 14,
+    volumeCl: 70,
+    priceNok: 534.7,
+    color: "Dyp gyllen.",
+    smell: "Fruktig, tørkede røde bær, mild karve. Søt lakris, sherry, mandel. Kanel og nøtter.",
+    taste: "Karve, anis og kanel. Røde bær, mandel og terte. Søt lakris. Fyldig.",
+    method: "Lagret i over tre år på søt- og hetvinsfat.",
+    ingredients: "Fatlagret norsk potetsprit, krydder og vekster",
+    foodPairing: [],
+    scales: { fullness: 8, cask: 8, spice: 6 },
+    productNumber: "20880001",
+    url: "https://www.vinmonopolet.no/Land/Norge/Agder/Grimstad/Arves%C3%B8lvet-Juleaquavit-2026/p/20880001",
+  },
+  {
+    key: "akevitt-spesial",
+    name: "Akevitt Spesial",
+    match: ["akevitt", "spesial"],
+    image: "/aquavits/akevitt-spesial.jpg",
+    tagline: "Ung og lett eiket akevitt fra Norge",
+    producer: "Arcus",
+    origin: "Nittedal, Akershus, Norge",
+    vintage: null,
+    style: "Akevitt, brun",
+    abv: 40,
+    sugar: 4,
+    volumeCl: 50,
+    priceNok: 279.9,
+    color: "Lys strågul.",
+    smell: "Aroma med litt dempet og ungdommelig preg av sitrus og karve, hint av blomst og urter.",
+    taste: "Ung og lett eiket akevitt med mildt preg av sitrus, karve, litt anis og sødme. Middels fylde.",
+    method: "Tradisjonell produksjonsprosess med bl.a. blanding av norsk potetsprit.",
+    ingredients: "Potetbrennevin, krydder, sukker",
+    foodPairing: [],
+    scales: { fullness: 5, cask: 3, spice: 4 },
+    productNumber: "13059602",
+    url: "https://www.vinmonopolet.no/Land/Norge/Akershus/Nittedal/Akevitt-Spesial/p/13059602",
+  },
+];
+
+/** Home-made drinks in the tasting. They get a slide of their own instead of a fact sheet. */
+export const DRINKS: DrinkInfo[] = [
+  {
+    key: "aepler-og-akevitt",
+    name: "Æpler og akevitt",
+    match: ["æpler", "akevitt"],
+    tagline: "",
+    ingredients: [],
+    steps: [],
+  },
 ];
 
 function normalize(s: string): string {
@@ -88,6 +148,12 @@ function normalize(s: string): string {
 export function findCatalogEntry(name: string): AquavitFacts | null {
   const n = normalize(name);
   return AQUAVIT_CATALOG.find((e) => e.match.every((m) => n.includes(m))) ?? null;
+}
+
+/** The slide for an aquavit name that is actually one of the home-made drinks. */
+export function findDrink(name: string): DrinkInfo | null {
+  const n = normalize(name);
+  return DRINKS.find((d) => d.match.every((m) => n.includes(m))) ?? null;
 }
 
 /** Bottle price of one 4 cl dram, in whole kroner. */

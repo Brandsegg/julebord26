@@ -1,7 +1,7 @@
 import type { CSSProperties } from "react";
 import { pricePerDram } from "@/lib/aquavit-catalog";
 import { dec } from "@/lib/format";
-import type { AquavitDTO, AquavitFacts } from "@/lib/types";
+import type { AquavitDTO, AquavitFacts, DrinkInfo } from "@/lib/types";
 
 const kr = (n: number) => `${dec(n, 2)} kr`;
 const num = (n: number) => (Number.isInteger(n) ? String(n) : dec(n));
@@ -146,6 +146,79 @@ export function AquavitPresentation({
           </p>
         ) : null}
       </div>
+    </div>
+  );
+}
+
+/** Full-screen slide for a home-made drink. Shows whatever has been filled in so far. */
+export function DrinkPresentation({ aquavit, drink, total, votes, voters }: { aquavit: AquavitDTO; drink: DrinkInfo; total: number; votes: number; voters: number }) {
+  const empty = !drink.ingredients.length && !drink.steps.length;
+  return (
+    <div className="flex h-full flex-col px-[6vw] pb-[5vh]">
+      <div className="flex items-center justify-between gap-[2vw]">
+        <span className="inline-block -rotate-2 bg-holly px-[1vw] py-[0.4vh] font-display text-[2.2vh] uppercase tracking-widest text-cream">
+          {aquavit.position} av {total} · smakes nå
+        </span>
+        <span className="font-display text-[2.4vh] uppercase text-cream/70 tabular-nums">
+          {votes} / {voters} har stemt
+        </span>
+      </div>
+      <div className={`flex min-h-0 flex-1 flex-col justify-center gap-[4vh] ${empty ? "items-center text-center" : ""}`}>
+        <div className="animate-rise" style={step(0)}>
+          <p className="font-display text-[3vh] uppercase tracking-widest text-candy">Kveldens drink</p>
+          <h1 className="mt-[1vh] font-display text-[13vh] uppercase leading-[0.9] text-gold">{aquavit.name}</h1>
+          {drink.tagline ? <p className="mt-[2vh] text-[3.2vh] text-cream/80 italic">{drink.tagline}</p> : null}
+        </div>
+        {empty ? null : (
+          <div className="grid grid-cols-[1fr_1.4fr] gap-[4vw] animate-rise" style={step(1)}>
+            <div className="bg-coal p-[2.5vh]">
+              <p className="font-display text-[2.4vh] uppercase tracking-wider text-candy">Dette trenger du</p>
+              <ul className="mt-[1.5vh] flex flex-col gap-[1vh] text-[2.8vh]">
+                {drink.ingredients.map((x) => (
+                  <li key={x}>{x}</li>
+                ))}
+              </ul>
+            </div>
+            <div className="border-l-4 border-wine pl-[2vw]">
+              <p className="font-display text-[2.4vh] uppercase tracking-wider text-candy">Slik gjør du</p>
+              <ol className="mt-[1.5vh] flex list-decimal flex-col gap-[1.2vh] pl-[1.5vw] text-[2.8vh]">
+                {drink.steps.map((x) => (
+                  <li key={x}>{x}</li>
+                ))}
+              </ol>
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+/** The drink's recipe on the voting phone. */
+export function DrinkInfoPhone({ drink }: { drink: DrinkInfo }) {
+  return (
+    <div className="mt-3 flex flex-col gap-3">
+      {drink.tagline ? <p className="text-gold italic">{drink.tagline}</p> : null}
+      {drink.ingredients.length ? (
+        <div>
+          <p className="font-display text-sm uppercase text-candy">Dette trenger du</p>
+          <ul className="mt-1 list-disc pl-5">
+            {drink.ingredients.map((x) => (
+              <li key={x}>{x}</li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
+      {drink.steps.length ? (
+        <div>
+          <p className="font-display text-sm uppercase text-candy">Slik gjør du</p>
+          <ol className="mt-1 list-decimal pl-5">
+            {drink.steps.map((x) => (
+              <li key={x}>{x}</li>
+            ))}
+          </ol>
+        </div>
+      ) : null}
     </div>
   );
 }

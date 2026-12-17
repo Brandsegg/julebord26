@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { AQUAVIT_CATALOG, findCatalogEntry, pricePerDram } from "./aquavit-catalog";
+import { AQUAVIT_CATALOG, DRINKS, findCatalogEntry, findDrink, pricePerDram } from "./aquavit-catalog";
 
 describe("findCatalogEntry", () => {
   it("links each catalog name to its own entry", () => {
@@ -15,6 +15,16 @@ describe("findCatalogEntry", () => {
   it("leaves other aquavits alone", () => {
     expect(findCatalogEntry("Linie Aquavit")).toBeNull();
     expect(findCatalogEntry("Gilde Non Plus Ultra")).toBeNull();
+  });
+});
+
+describe("findDrink", () => {
+  it("links drinks by name, without giving them a bottle fact sheet", () => {
+    for (const drink of DRINKS) {
+      expect(findDrink(drink.name)?.key).toBe(drink.key);
+      expect(findCatalogEntry(drink.name)).toBeNull();
+    }
+    expect(findDrink("Akevitt Spesial")).toBeNull();
   });
 });
 

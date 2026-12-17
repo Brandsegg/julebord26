@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { AnimatedNumber } from "@/components/AnimatedNumber";
-import { AquavitFactsCompact, AquavitPresentation, BottleCard } from "@/components/AquavitInfo";
+import { AquavitFactsCompact, AquavitPresentation, BottleCard, DrinkPresentation } from "@/components/AquavitInfo";
 import { AwardsGrid } from "@/components/Awards";
 import { Confetti } from "@/components/Confetti";
 import { Leaderboard } from "@/components/Leaderboard";
@@ -85,7 +85,7 @@ type RoundMode = "presentation" | "live";
  * switch by hand.
  */
 function RoundView({ state, aquavit, serverNow }: { state: PartyState; aquavit: AquavitDTO; serverNow: () => number }) {
-  const facts = aquavit.facts;
+  const { facts, drink } = aquavit;
   const total = state.attendees.length;
   const allVoted = total > 0 && aquavit.ratingCount >= total;
   const openedAt = aquavit.openedAt ? Date.parse(aquavit.openedAt) : null;
@@ -98,13 +98,17 @@ function RoundView({ state, aquavit, serverNow }: { state: PartyState; aquavit: 
     return () => clearTimeout(t);
   }, [timeUp, openedAt, serverNow]);
 
-  if (!facts) return <LiveRoundView state={state} aquavit={aquavit} />;
+  if (!facts && !drink) return <LiveRoundView state={state} aquavit={aquavit} />;
   const mode: RoundMode = picked ?? (timeUp || allVoted ? "live" : "presentation");
 
   return (
     <div className="relative h-full">
       {mode === "presentation" ? (
-        <AquavitPresentation aquavit={aquavit} facts={facts} total={state.aquavits.length} votes={aquavit.ratingCount} voters={total} />
+        facts ? (
+          <AquavitPresentation aquavit={aquavit} facts={facts} total={state.aquavits.length} votes={aquavit.ratingCount} voters={total} />
+        ) : (
+          <DrinkPresentation aquavit={aquavit} drink={drink!} total={state.aquavits.length} votes={aquavit.ratingCount} voters={total} />
+        )
       ) : (
         <LiveRoundView state={state} aquavit={aquavit} />
       )}

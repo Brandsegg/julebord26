@@ -61,6 +61,16 @@ export interface AquavitFacts {
   url: string;
 }
 
+/** Slide for a home-made drink (see DRINKS in lib/aquavit-catalog.ts). */
+export interface DrinkInfo {
+  key: string;
+  name: string;
+  match: string[];
+  tagline: string;
+  ingredients: string[];
+  steps: string[];
+}
+
 export interface AquavitDTO {
   id: string;
   name: string;
@@ -69,6 +79,7 @@ export interface AquavitDTO {
   imageUrl: string | null;
   /** Fact sheet when the name matches a catalog entry. */
   facts: AquavitFacts | null;
+  drink: DrinkInfo | null;
   displayOrder: number;
   /** 1-based position in the tasting order. */
   position: number;
