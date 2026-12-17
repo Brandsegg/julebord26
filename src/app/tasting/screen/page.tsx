@@ -12,7 +12,7 @@ import { ErrorNote, Loading, Shell } from "@/components/ui";
 import { play } from "@/lib/client/sound";
 import { useParty } from "@/lib/client/useParty";
 import { dec } from "@/lib/format";
-import type { AquavitDTO, PartyState, Results } from "@/lib/types";
+import type { AquavitDTO, Award, PartyState, Results } from "@/lib/types";
 
 // All sizes use vh/vw so the screen fills a TV/projector without scrolling.
 
@@ -277,11 +277,41 @@ function ResultView({ state, aquavit }: { state: PartyState; aquavit: AquavitDTO
   );
 }
 
+/** Awards that are presented one by one before the full grid is shown, in this order. */
+const CEREMONY_KEYS = ["most-popular", "worst-rated", "most-controversial", "most-generous", "harshest-critic", "biggest-disagreement", "taste-twins"];
+
+function CeremonyCard({ award, revealed, number, total }: { award: Award; revealed: boolean; number: number; total: number }) {
+  return (
+    <div className="flex h-full flex-col items-center justify-center gap-[3vh] text-center">
+      {revealed ? <Confetti burstKey={`award-${award.key}`} count={90} /> : null}
+      <Kicker tone={award.category === "serious" ? "gold" : "candy"}>
+        Pris {number} av {total}
+      </Kicker>
+      <h2 className="animate-pop-in font-display text-[9vh] uppercase leading-none text-gold">{award.title}</h2>
+      {revealed ? (
+        <div className="animate-pop-in flex flex-col items-center gap-[2vh]">
+          <p className="max-w-[88vw] font-display text-[13vh] uppercase leading-[0.9] text-cream wrap-break-word">{award.winners.join(" · ")}</p>
+          <p className="font-display text-[5vh] text-candy">{award.value}</p>
+          <p className="max-w-[60vw] text-[2.8vh] text-cream/70">{award.detail}</p>
+        </div>
+      ) : (
+        <p className="animate-pulse font-display text-[13vh] leading-[0.9] text-cream/30">?</p>
+      )}
+    </div>
+  );
+}
+
 function FinaleView({ results, witnessed }: { results: Results; witnessed: boolean }) {
   const n = results.leaderboard.length;
   const [revealed, setRevealed] = useState(0);
-  const [slide, setSlide] = useState<"board" | "awards">("board");
+  const [slide, setSlide] = useState<"board" | "ceremony" | "awards">("board");
   const [run, setRun] = useState(0);
+  // Two steps per award: even = title only, odd = winner revealed.
+  const [step, setStep] = useState(0);
+  const [presented, setPresented] = useState(false);
+  const ceremony = CEREMONY_KEYS.flatMap((key) => results.awards.filter((a) => a.key === key));
+  const steps = ceremony.length * 2;
+  const needsCeremony = !presented && steps > 0;
 
   // Reveal last place first, one row at a time, after a drumroll.
   useEffect(() => {
@@ -298,13 +328,42 @@ function FinaleView({ results, witnessed }: { results: Results; witnessed: boole
     return () => clearTimeout(timer);
   }, [n, run, witnessed]);
 
-  // Alternate between leaderboard and awards once everything is revealed.
   const done = revealed >= n;
+  const clickable = slide === "ceremony" || (slide === "board" && done && needsCeremony);
+  const advance = () => {
+    if (!clickable) return;
+    if (slide === "board") {
+      setSlide("ceremony");
+    } else if (step + 1 < steps) {
+      if (step % 2 === 0) play("fanfare");
+      setStep(step + 1);
+    } else {
+      setPresented(true);
+      setSlide("awards");
+    }
+  };
+
+  // Keyboard and presentation clickers.
   useEffect(() => {
-    if (!done || results.awards.length === 0) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.repeat || (e.target instanceof Element && e.target.closest("button, a"))) return;
+      if ([" ", "Enter", "ArrowRight", "PageDown"].includes(e.key)) {
+        e.preventDefault();
+        advance();
+      } else if (slide === "ceremony" && ["ArrowLeft", "PageUp"].includes(e.key)) {
+        setStep(Math.max(0, step - 1));
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  });
+
+  // Alternate between leaderboard and awards, but only after the awards have been presented.
+  useEffect(() => {
+    if (!done || needsCeremony || slide === "ceremony" || results.awards.length === 0) return;
     const t = setTimeout(() => setSlide((s) => (s === "board" ? "awards" : "board")), slide === "board" ? 25_000 : 30_000);
     return () => clearTimeout(t);
-  }, [done, slide, results.awards.length]);
+  }, [done, needsCeremony, slide, results.awards.length]);
 
   const winner = results.leaderboard[0];
 
@@ -327,17 +386,33 @@ function FinaleView({ results, witnessed }: { results: Results; witnessed: boole
           </h1>
         </div>
         <div className="flex gap-[0.6vw] text-[1.8vh] uppercase">
-          <button type="button" onClick={() => setSlide("board")} className={`px-[0.8vw] py-[0.5vh] ${slide === "board" ? "bg-gold text-night" : "bg-coal"}`}>
+          <button
+            type="button"
+            onClick={(e) => {
+              e.currentTarget.blur();
+              setSlide("board");
+            }}
+            className={`px-[0.8vw] py-[0.5vh] ${slide === "board" ? "bg-gold text-night" : "bg-coal"}`}>
             Toppliste
           </button>
-          <button type="button" onClick={() => setSlide("awards")} className={`px-[0.8vw] py-[0.5vh] ${slide === "awards" ? "bg-gold text-night" : "bg-coal"}`}>
+          <button
+            type="button"
+            onClick={(e) => {
+              e.currentTarget.blur();
+              setSlide(needsCeremony ? "ceremony" : "awards");
+            }}
+            className={`px-[0.8vw] py-[0.5vh] ${slide !== "board" ? "bg-gold text-night" : "bg-coal"}`}
+          >
             Priser
           </button>
           <button
             type="button"
-            onClick={() => {
+            onClick={(e) => {
+              e.currentTarget.blur();
               setSlide("board");
               setRevealed(0);
+              setStep(0);
+              setPresented(false);
               setRun((r) => r + 1);
             }}
             className="bg-coal px-[0.8vw] py-[0.5vh]"
@@ -346,9 +421,11 @@ function FinaleView({ results, witnessed }: { results: Results; witnessed: boole
           </button>
         </div>
       </div>
-      <div className="mt-[2.5vh] min-h-0 flex-1 overflow-hidden">
+      <div className={`mt-[2.5vh] min-h-0 flex-1 overflow-hidden ${clickable ? "cursor-pointer select-none" : ""}`} onClick={advance}>
         {slide === "board" ? (
           <Leaderboard entries={results.leaderboard} revealed={revealed} big />
+        ) : slide === "ceremony" && ceremony.length ? (
+          <CeremonyCard key={ceremony[Math.floor(step / 2)]?.key} award={ceremony[Math.min(Math.floor(step / 2), ceremony.length - 1)]} revealed={step % 2 === 1} number={Math.floor(step / 2) + 1} total={ceremony.length} />
         ) : (
           <AwardsGrid awards={results.awards} big />
         )}
@@ -358,6 +435,7 @@ function FinaleView({ results, witnessed }: { results: Results; witnessed: boole
           {results.overall.ratingCount} karakterer fra {results.overall.raterCount} smakere · snitt totalt{" "}
           {results.overall.average !== null ? dec(results.overall.average, 2) : "–"}
           {results.leaderboard.some((e) => e.tied) ? " · «=» betyr delt plass" : ""}
+          {needsCeremony ? " · Klikk for prisene" : ""}
         </p>
       ) : null}
     </div>
