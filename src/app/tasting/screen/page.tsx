@@ -26,11 +26,11 @@ function RegistrationView({ state }: { state: PartyState }) {
   return (
     <div className="grid h-full grid-cols-[1.3fr_1fr] items-center gap-[4vw] px-[4vw]">
       <div>
-        <Kicker>Julens akevittsmaking</Kicker>
+        <Kicker>Akevittsmaking</Kicker>
         <h1 className="mt-[2vh] font-display text-[11vh] uppercase leading-[0.9]">
           Skann for å <span className="text-gold">bli med</span>
         </h1>
-        <p className="mt-[2vh] text-[3vh] text-cream/75">Rett mobilkameraet mot koden og skriv inn navnet ditt. Ferdig.</p>
+        <p className="mt-[2vh] text-[3vh] text-cream/75">Skann koden med mobilen og skriv inn navnet ditt.</p>
         <p className="mt-[4vh] font-display text-[14vh] leading-none text-gold tabular-nums">
           {state.attendees.length}
           <span className="ml-[1vw] text-[4vh] text-cream">påmeldt</span>
@@ -49,7 +49,7 @@ function RegistrationView({ state }: { state: PartyState }) {
         </div>
         {isLocalUrl(joinUrl) ? (
           <p className="mt-[1vh] max-w-[34vw] text-center text-[1.8vh] text-candy">
-            ⚠️ Denne QR-koden peker til localhost, og den når ikke mobilene. Sett NEXT_PUBLIC_SITE_URL eller åpne den publiserte adressen.
+            Denne QR-koden peker til localhost, og den når ikke mobilene. Sett NEXT_PUBLIC_SITE_URL eller åpne den publiserte adressen.
           </p>
         ) : null}
       </div>
@@ -60,7 +60,6 @@ function RegistrationView({ state }: { state: PartyState }) {
 function WaitingView({ state, title, subtitle }: { state: PartyState; title: string; subtitle: string }) {
   return (
     <div className="flex h-full flex-col items-center justify-center gap-[3vh] px-[4vw] text-center">
-      <span className="animate-wobble text-[16vh] leading-none">🥃</span>
       <h1 className="font-display text-[9vh] uppercase leading-none">{title}</h1>
       <p className="text-[3.2vh] text-cream/75">{subtitle}</p>
       <p className="font-display text-[3vh] uppercase text-gold">
@@ -71,11 +70,7 @@ function WaitingView({ state, title, subtitle }: { state: PartyState; title: str
 }
 
 function AquavitVisual({ aquavit }: { aquavit: AquavitDTO }) {
-  return aquavit.imageUrl ? (
-    <img src={aquavit.imageUrl} alt="" className="max-h-[38vh] w-full object-contain" />
-  ) : (
-    <div className="flex h-[26vh] items-center justify-center text-[20vh] leading-none">🍾</div>
-  );
+  return aquavit.imageUrl ? <img src={aquavit.imageUrl} alt="" className="max-h-[38vh] w-full object-contain" /> : null;
 }
 
 /** How long the fact-sheet presentation stays up after a round opens. */
@@ -184,10 +179,10 @@ function LiveRoundView({ state, aquavit }: { state: PartyState; aquavit: Aquavit
         <div className="flex items-end justify-between gap-[2vw]">
           <div className="min-w-0">
             {waiting.length === 0 && total > 0 ? (
-              <p className="font-display text-[3.4vh] uppercase text-holly">Alle har stemt! 🎉</p>
+              <p className="font-display text-[3.4vh] uppercase text-holly">Alle har stemt</p>
             ) : (
               <>
-                <p className="text-[2vh] uppercase tracking-widest text-cream/50">Nipper fortsatt</p>
+                <p className="text-[2vh] uppercase tracking-widest text-cream/50">Har ikke stemt ennå</p>
                 <div className="mt-[0.6vh] flex max-h-[14vh] flex-wrap gap-[0.5vw] overflow-hidden">
                   {waiting.map((a) => (
                     <span key={a.id} className="bg-wine/60 px-[0.6vw] py-[0.3vh] text-[2.2vh]">
@@ -253,14 +248,14 @@ function ResultView({ state, aquavit }: { state: PartyState; aquavit: AquavitDTO
               Neste ut: akevitt <span className="text-gold">{next.position}</span> av {state.aquavits.length}
             </>
           ) : (
-            "Det var den siste. Nå venter den store finalen!"
+            "Det var den siste. Resultatene kommer straks."
           )}
         </p>
       </div>
       <div className="flex min-w-0 flex-col justify-center">
         <p className="mb-[1.5vh] font-display text-[2.4vh] uppercase tracking-widest text-cream/60">Dette sa folk</p>
         {comments.length === 0 ? (
-          <p className="text-[3vh] text-cream/50">Ingen hadde noe å si. Målløse, eller bare tørste.</p>
+          <p className="text-[3vh] text-cream/50">Ingen kommentarer på denne.</p>
         ) : (
           <div className={`max-h-[75vh] overflow-hidden ${dense ? "columns-2 gap-[1.5vw]" : "flex flex-col gap-[1.4vh]"}`}>
             {comments.map((c, i) => (
@@ -326,7 +321,7 @@ function FinaleView({ results, witnessed }: { results: Results; witnessed: boole
               </>
             ) : (
               <>
-                Priser <span className="text-candy">og skam</span>
+                Kveldens <span className="text-candy">priser</span>
               </>
             )}
           </h1>
@@ -439,10 +434,10 @@ export default function ScreenPage() {
   }
 
   return (
-    <Shell live={live} title="Julens akevittsmaking" back={{ href: "/tasting", label: "Avslutt" }} className="h-[calc(100dvh-3.5rem)]">
+    <Shell live={live} title="Akevittsmaking" back={{ href: "/tasting", label: "Avslutt" }} className="h-[calc(100dvh-3.5rem)]">
       {body}
       {sound.globalEnabled && !sound.localMuted && !sound.unlocked ? (
-        <p className="fixed bottom-3 left-3 z-30 bg-coal/90 px-3 py-1 text-xs uppercase tracking-wider text-cream/70">🔈 Klikk hvor som helst for å slå på lyden</p>
+        <p className="fixed bottom-3 left-3 z-30 bg-coal/90 px-3 py-1 text-xs uppercase tracking-wider text-cream/70">Klikk hvor som helst for å slå på lyden</p>
       ) : null}
     </Shell>
   );

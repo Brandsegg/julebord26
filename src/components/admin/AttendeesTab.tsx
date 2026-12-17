@@ -44,7 +44,7 @@ function AttendeeRow({ a, refresh, started }: { a: AttendeeDTO; refresh: () => P
             {a.name}
           </button>
         )}
-        {a.claimed ? <Tag tone="pine">📱 koblet til</Tag> : <Tag tone="dim">ingen mobil</Tag>}
+        {a.claimed ? <Tag tone="pine">koblet til</Tag> : <Tag tone="dim">ingen mobil</Tag>}
         <label className="flex cursor-pointer items-center gap-1.5 text-sm">
           <input
             type="checkbox"
@@ -53,7 +53,7 @@ function AttendeeRow({ a, refresh, started }: { a: AttendeeDTO; refresh: () => P
             onChange={(e) => void act("santa", "attendee.setSecretSanta", { id: a.id, value: e.target.checked })}
             className="h-5 w-5 accent-[#f2c14e]"
           />
-          🎁 Nisse
+          Secret Santa
         </label>
         {a.claimed ? (
           <ConfirmButton size="sm" confirmLabel="Koble fra mobilen" busy={busy === "unlink"} onConfirm={() => void act("unlink", "attendee.unlink", { id: a.id })}>
@@ -106,15 +106,15 @@ export function AttendeesTab({ state, refresh }: TabProps) {
         <div className="flex flex-wrap gap-3">
           {s.registrationOpen ? (
             <ConfirmButton variant="wine" confirmLabel="Lås påmeldingen" busy={busy === "reg"} onConfirm={() => void act("reg", "registration.set", { open: false })}>
-              🔒 Lås påmeldingen
+              Lås påmeldingen
             </ConfirmButton>
           ) : (
             <Button variant="pine" disabled={started} busy={busy === "reg"} onClick={() => void act("reg", "registration.set", { open: true })}>
-              🔓 Åpne påmeldingen igjen
+              Åpne påmeldingen igjen
             </Button>
           )}
           <Link href="/tasting/screen" className={buttonClass("ghost")}>
-            📺 Vis QR-koden på storskjermen
+            Vis QR-koden på storskjermen
           </Link>
         </div>
         {started && !s.registrationOpen ? <p className="mt-2 text-sm text-cream/50">Påmeldingen kan ikke åpnes igjen etter at smakingen har startet.</p> : null}
@@ -125,7 +125,7 @@ export function AttendeesTab({ state, refresh }: TabProps) {
           <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Navn" maxLength={MAX_NAME_LENGTH + 10} className={`${inputClass} max-w-72`} />
           <label className="flex items-center gap-2 text-sm">
             <input type="checkbox" checked={santa} onChange={(e) => setSanta(e.target.checked)} className="h-5 w-5 accent-[#f2c14e]" />
-            Også med i hemmelig nisse
+            Også med i Secret Santa
           </label>
           <Button type="submit" busy={busy === "add"} disabled={!name.trim()}>
             + Legg til

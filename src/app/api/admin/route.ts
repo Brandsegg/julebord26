@@ -191,7 +191,7 @@ const handlers: Record<string, Handler> = {
     const eligible = (check(
       await db().from("attendees").select("id, name").eq("session_id", s.id).eq("secret_santa", true).order("name"),
     ) ?? []) as { id: string; name: string }[];
-    if (eligible.length === 0) throw new HttpError(409, "Ingen er med i hemmelig nisse ennå. Kryss av noen navn på adminsiden.");
+    if (eligible.length === 0) throw new HttpError(409, "Ingen er med i Secret Santa ennå. Kryss av noen navn på adminsiden.");
 
     // Shuffle the wheel order (Fisher–Yates) so neighbours vary between spins.
     const candidates = [...eligible];
@@ -229,7 +229,7 @@ const handlers: Record<string, Handler> = {
     if (row.status === "confirmed") return; // double click – already done
     if (row.status !== "pending") throw new HttpError(409, "Det spinnet ble forkastet.");
     if (Date.now() < new Date(row.spin_started_at).getTime() + row.spin_duration_ms - 250) {
-      throw new HttpError(409, "La hjulet stoppe først!");
+      throw new HttpError(409, "Vent til hjulet har stoppet.");
     }
     check(
       await db()

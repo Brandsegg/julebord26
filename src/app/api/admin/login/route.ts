@@ -28,7 +28,7 @@ export const POST = route(async (req: Request) => {
 
   const [ipFailures, allFailures] = await Promise.all([countFailures(since, ip), countFailures(since)]);
   if (ipFailures >= PIN_LIMITS.maxFailuresPerIp || allFailures >= PIN_LIMITS.maxFailuresGlobal) {
-    throw new HttpError(429, `For mange feil PIN-koder. Ta en slurk og prøv igjen om ${PIN_LIMITS.windowMinutes} minutter.`);
+    throw new HttpError(429, `For mange feil PIN-koder. Prøv igjen om ${PIN_LIMITS.windowMinutes} minutter.`);
   }
 
   const given = typeof pin === "string" ? pin.trim() : "";

@@ -58,7 +58,7 @@ export function Button({
 export function ConfirmButton({
   onConfirm,
   children,
-  confirmLabel = "Ja, gjør det",
+  confirmLabel = "Bekreft",
   variant = "ghost",
   size = "md",
   disabled,
@@ -139,7 +139,6 @@ export function ErrorNote({ children, onClose }: { children: ReactNode; onClose?
   if (!children) return null;
   return (
     <div role="alert" className="flex animate-shake items-start gap-3 border-l-4 border-candy bg-candy/15 px-4 py-3 text-base text-cream">
-      <span aria-hidden>⚠️</span>
       <span className="flex-1">{children}</span>
       {onClose ? (
         <button type="button" onClick={onClose} className="text-cream/60 hover:text-cream" aria-label="Lukk">
@@ -171,10 +170,9 @@ export function LiveBadge({ live }: { live: LiveStatus }) {
   );
 }
 
-export function Loading({ label = "Varmer opp gløggen…" }: { label?: string }) {
+export function Loading({ label = "Laster…" }: { label?: string }) {
   return (
     <div className="flex min-h-[50dvh] flex-col items-center justify-center gap-4 text-cream/70">
-      <span className="animate-wobble text-6xl">🎄</span>
       <p className="font-display uppercase tracking-wide">{label}</p>
     </div>
   );

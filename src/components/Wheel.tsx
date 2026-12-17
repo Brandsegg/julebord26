@@ -90,9 +90,6 @@ export function Wheel({
           })}
           {/* hub */}
           <circle r={14} fill="#0d090b" stroke="#f2c14e" strokeWidth={2.5} />
-          <text textAnchor="middle" dominantBaseline="central" fontSize={13}>
-            🎁
-          </text>
         </g>
 
         {/* pointer */}

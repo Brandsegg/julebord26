@@ -17,15 +17,15 @@ import type { AquavitDTO, MyRating } from "@/lib/types";
 const SCORE_LABELS = [
   "",
   "Malingstynner",
-  "Bestemors hostesaft",
-  "Anger på glass",
-  "Tja, med dill",
+  "Hostesaft",
+  "Nei takk",
+  "Tja",
   "Midt på treet",
-  "Helt grei dram",
-  "Nå snakker vi",
-  "Verdt en skål",
-  "Flytende jul",
-  "Gift deg med meg",
+  "Helt grei",
+  "Ganske god",
+  "God",
+  "Veldig god",
+  "Julaften",
 ];
 
 interface Draft {
@@ -88,7 +88,6 @@ export default function VotePage() {
   const { me, setMe, error: meError } = useMe(state?.session.version);
   const { busy, error, setError, run } = useAction();
   const [draft, setDraft] = useState<Draft | null>(null);
-  const [savedFlash, setSavedFlash] = useState<string | null>(null);
 
   const open = state?.aquavits.find((a) => a.roundStatus === "open") ?? null;
   const saved = open && me ? (me.ratings.find((r) => r.aquavitId === open.id) ?? null) : null;
@@ -142,13 +141,11 @@ export default function VotePage() {
       });
       setMe({ ...me, ratings: [...me.ratings.filter((r) => r.aquavitId !== aquavitId), res.rating] });
       setDraft(null);
-      setSavedFlash(aquavitId);
       play("ding");
     });
   };
 
   const edit = (patch: Partial<Draft>) => {
-    setSavedFlash(null);
     setError(null);
     setDraft({ ...form, ...patch, dirty: true });
   };
@@ -158,10 +155,9 @@ export default function VotePage() {
       <div className="mx-auto flex max-w-lg flex-col gap-6 px-4 pt-2 pb-16">
         {state.session.tastingStatus === "setup" ? (
           <div className="bg-coal p-6 text-center">
-            <p className="animate-wobble text-6xl">🥃</p>
             <h1 className="mt-3 font-display text-3xl uppercase">Du er med, {me.attendee.name}!</h1>
             <p className="mt-2 text-cream/70">
-              La denne siden være åpen. Den første akevitten dukker opp her så snart admin starter smakingen.
+              Første akevitt dukker opp her når vi starter.
             </p>
             <p className="mt-4 text-sm text-cream/50">{state.attendees.length} påmeldt</p>
           </div>
@@ -202,7 +198,7 @@ export default function VotePage() {
                 value={form.comment}
                 onChange={(e) => edit({ comment: e.target.value.slice(0, MAX_COMMENT) })}
                 rows={3}
-                placeholder="Smaksnotater, fornærmelser, poesi…"
+                placeholder="Hva synes du?"
                 className="w-full border-2 border-cream/20 bg-night px-3 py-2 text-lg text-cream placeholder:text-cream/30 focus:border-gold focus:outline-none"
               />
               <span className="self-end text-xs text-cream/40">
@@ -219,7 +215,6 @@ export default function VotePage() {
             <p className={`text-center ${saved ? "text-holly" : "text-cream/60"}`}>
               {saved ? (
                 <>
-                  {savedFlash === open.id ? <span className="animate-pop-in inline-block">🎉 </span> : null}
                   Du ga <strong className="text-gold">{saved.score}</strong>. Du kan endre det helt til runden stenges.
                 </>
               ) : (
@@ -229,7 +224,7 @@ export default function VotePage() {
           </>
         ) : state.session.tastingStatus === "in_progress" ? (
           <div className="flex flex-col gap-4">
-            {missedVote ? <ErrorNote>For sent. Runden ble stengt før karakteren din ble lagret. Skål likevel!</ErrorNote> : null}
+            {missedVote ? <ErrorNote>Runden ble stengt før du fikk sendt inn karakteren.</ErrorNote> : null}
             {lastClosed ? (
               <div className="bg-coal p-5">
                 <Tag tone="wine">Runden er stengt</Tag>
@@ -246,7 +241,6 @@ export default function VotePage() {
               </div>
             ) : null}
             <div className="p-6 text-center">
-              <p className="animate-wobble text-5xl">⏳</p>
               <p className="mt-2 font-display text-2xl uppercase">{lastClosed ? "Neste akevitt kommer snart…" : "Gjør klar glasset…"}</p>
               <p className="text-cream/60">Siden oppdaterer seg selv.</p>
             </div>
@@ -254,8 +248,8 @@ export default function VotePage() {
         ) : (
           <div className="flex flex-col gap-4">
             <div className="bg-gold p-5 text-night">
-              <p className="font-display text-sm uppercase tracking-widest">Det var det</p>
-              <p className="font-display text-4xl uppercase leading-none">Se på storskjermen! 📺</p>
+              <p className="font-display text-sm uppercase tracking-widest">Ferdig</p>
+              <p className="font-display text-4xl uppercase leading-none">Se på storskjermen</p>
             </div>
             {state.results ? <Leaderboard entries={state.results.leaderboard} /> : null}
           </div>

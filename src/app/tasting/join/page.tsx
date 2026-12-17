@@ -76,10 +76,10 @@ export default function JoinPage() {
                   setError(null);
                 }}
               >
-                ✏️ Endre navnet mitt
+                Endre navnet mitt
               </Button>
             ) : (
-              <p className="text-sm text-cream/60">Påmeldingen er låst, så navnene står som de står. (Admin kan fortsatt rette skrivefeil.)</p>
+              <p className="text-sm text-cream/60">Påmeldingen er låst. Si fra til admin hvis navnet ditt er feil.</p>
             )}
           </>
         ) : open ? (
@@ -88,7 +88,7 @@ export default function JoinPage() {
               {renaming ? "Nytt navn?" : <>Hvem er <span className="text-gold">du?</span></>}
             </h1>
             <p className="text-cream/70">
-              {renaming ? "Velg noe vennene dine kjenner igjen." : "Bare navnet ditt. Ingen konto og ikke noe passord. Mobilen husker deg."}
+              {renaming ? "Skriv inn det nye navnet." : "Skriv inn navnet ditt, så er du med."}
             </p>
             <input
               autoFocus
@@ -102,7 +102,7 @@ export default function JoinPage() {
             />
             <ErrorNote onClose={() => setError(null)}>{error}</ErrorNote>
             <Button type="submit" size="xl" busy={busy === "register"} disabled={!name.trim()}>
-              {renaming ? "Lagre navnet" : "Bli med på smakingen 🥃"}
+              {renaming ? "Lagre navnet" : "Bli med på smakingen"}
             </Button>
             {renaming ? (
               <Button variant="ghost" onClick={() => setRenaming(false)}>

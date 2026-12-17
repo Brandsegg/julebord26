@@ -11,7 +11,7 @@ export function SantaTab({ state, refresh }: TabProps) {
 
   return (
     <div className="flex flex-col gap-6">
-      <Section title={`Med i hemmelig nisse: ${eligibleCount} av ${state.attendees.length}`}>
+      <Section title={`Med i Secret Santa: ${eligibleCount} av ${state.attendees.length}`}>
         <p className="mb-3 text-cream/75">Kryss av for dem som er med. Bare de som er krysset av, havner på hjulet.</p>
         <div className="mb-3 flex flex-wrap gap-2">
           <Button size="sm" variant="ghost" busy={busy === "all"} onClick={() => void act("all", "attendee.setAllSecretSanta", { value: true })}>
@@ -49,7 +49,7 @@ export function SantaTab({ state, refresh }: TabProps) {
       <Section title="Hjulet">
         <p className="mb-3 text-cream/75">Åpne hjulet på storskjermen. Så lenge du er logget inn, dukker knappene for å snurre og bekrefte opp der.</p>
         <Link href="/secret-santa" className={buttonClass("gold", "lg")}>
-          🎡 Åpne hjulet
+          Åpne hjulet
         </Link>
         {state.secretSanta.pending ? <p className="mt-3 text-gold">Et resultat venter på å bli bekreftet på hjulsiden.</p> : null}
         <h3 className="mt-6 mb-2 font-display text-sm uppercase tracking-widest text-cream/60">Historikk</h3>
@@ -68,7 +68,7 @@ export function SantaTab({ state, refresh }: TabProps) {
       </Section>
 
       <ResetBox
-        title="Nullstill hemmelig nisse"
+        title="Nullstill Secret Santa"
         description="Sletter alle spinn og resultater. Deltakerne og avkrysningene blir værende. Smakingen påvirkes ikke."
         action="reset.secretSanta"
         refresh={refresh}

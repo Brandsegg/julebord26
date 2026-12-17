@@ -22,27 +22,27 @@ export default function TastingHub() {
     <Shell live={live} title="Akevittsmaking">
       <div className="mx-auto grid max-w-6xl gap-10 px-5 pb-12 md:grid-cols-[1.2fr_0.8fr] md:px-10">
         <section>
-          <span className="inline-block rotate-[-2deg] bg-holly px-3 py-1 font-display text-sm uppercase tracking-widest">Skål! 🥃</span>
+          <span className="inline-block rotate-[-2deg] bg-holly px-3 py-1 font-display text-sm uppercase tracking-widest">Skål</span>
           <h1 className="mt-4 font-display text-[clamp(2.8rem,8vw,6rem)] uppercase leading-[0.9]">
-            Den store <span className="text-gold">akevitt</span>&shy;smakingen
+            <span className="text-gold">Akevitt</span>&shy;smaking
           </h1>
           <p className="mt-4 max-w-lg text-lg text-cream/75">
-            Alle gir hver akevitt en karakter fra 1 (malingstynner) til 10 (flytende jul) på sin egen mobil. Snittet vises live på
-            storskjermen, kommentarene kommer etter hver runde, og til slutt kåres vinneren.
+            Gi hver akevitt en karakter fra 1 til 10 på mobilen. Vi følger snittet på storskjermen, leser kommentarene etter hver
+            runde og ser hvem som vant til slutt.
           </p>
 
           <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
             {registered ? (
               <Link href="/tasting/vote" className={buttonClass("gold", "xl")}>
-                {open ? "🗳️ Stem nå" : "📱 Min stemmeside"}
+                {open ? "Stem nå" : "Min stemmeside"}
               </Link>
             ) : (
               <Link href="/tasting/join" className={buttonClass("gold", "xl")}>
-                📱 Bli med fra denne mobilen
+                Bli med
               </Link>
             )}
             <Link href="/tasting/screen" className={buttonClass("ghost", "lg")}>
-              📺 Storskjerm
+              Storskjerm
             </Link>
           </div>
           {registered ? (
@@ -56,7 +56,7 @@ export default function TastingHub() {
               Smakere ({state.attendees.length}) {state.session.registrationOpen ? <Tag tone="pine">Påmeldingen er åpen</Tag> : <Tag tone="wine">Stengt</Tag>}
             </h2>
             <div className="flex flex-wrap gap-1.5">
-              {state.attendees.length === 0 ? <span className="text-cream/50">Ingen ennå. Bli den første!</span> : null}
+              {state.attendees.length === 0 ? <span className="text-cream/50">Ingen ennå.</span> : null}
               {state.attendees.map((a) => (
                 <span key={a.id} className="animate-pop-in bg-coal px-2 py-1 text-sm">
                   {a.name}

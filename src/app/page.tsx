@@ -39,7 +39,7 @@ export default function Home() {
             <span className="inline-block rotate-[-2deg] text-gold">anno</span>{" "}
             <span className="inline-block rotate-[3deg] text-wine [-webkit-text-stroke:2px_#f7eedd]">2026</span>
           </h1>
-          <p className="mt-4 text-lg text-cream/70 md:text-xl">Pakker eller akevitt? Ja takk, begge deler. 🎄🥃🎁</p>
+          <p className="mt-4 text-lg text-cream/70 md:text-xl">Secret Santa og akevittsmaking</p>
         </section>
 
         <div className="grid flex-1 gap-6 md:grid-cols-2 md:gap-10">
@@ -47,12 +47,9 @@ export default function Home() {
             href="/secret-santa"
             className="group relative block min-h-56 rotate-[-1deg] bg-wine p-6 text-cream transition-transform hover:rotate-0 hover:scale-[1.02] md:p-10"
           >
-            <span aria-hidden className="absolute -top-5 -right-3 rotate-12 text-7xl transition-transform group-hover:rotate-[30deg] md:text-8xl">
-              🎁
-            </span>
             <span className="block font-display text-sm uppercase tracking-widest text-gold">Post 01</span>
-            <span className="mt-2 block font-display text-[clamp(2.4rem,6vw,4.5rem)] uppercase leading-none">Hemmelig nisse</span>
-            <span className="mt-3 block max-w-sm text-lg text-cream/85">Snurr skjebnehjulet og finn ut hvem som får ta den første pakken.</span>
+            <span className="mt-2 block font-display text-[clamp(2.4rem,6vw,4.5rem)] uppercase leading-none">Secret Santa</span>
+            <span className="mt-3 block max-w-sm text-lg text-cream/85">Vi snurrer hjulet for å se hvem som får ta første pakke.</span>
             <span className="mt-6 inline-block bg-night px-3 py-1 font-display text-sm uppercase text-gold">{santaStatus(state) || "…"}</span>
           </Link>
 
@@ -60,22 +57,19 @@ export default function Home() {
             href="/tasting"
             className="group relative block min-h-56 rotate-[1deg] bg-pine p-6 text-cream ring-4 ring-holly ring-inset transition-transform hover:rotate-0 hover:scale-[1.02] md:p-10"
           >
-            <span aria-hidden className="absolute -top-5 -right-3 -rotate-12 text-7xl transition-transform group-hover:-rotate-[30deg] md:text-8xl">
-              🥃
-            </span>
             <span className="block font-display text-sm uppercase tracking-widest text-gold">Post 02</span>
             <span className="mt-2 block font-display text-[clamp(2.4rem,6vw,4.5rem)] uppercase leading-none">Akevitt&shy;smaking</span>
-            <span className="mt-3 block max-w-sm text-lg text-cream/85">Skann, smak og gi karakter. Resultatene ruller inn på storskjermen. Ingen nåde.</span>
+            <span className="mt-3 block max-w-sm text-lg text-cream/85">Smak på akevittene og gi karakter fra mobilen.</span>
             <span className="mt-6 inline-block bg-night px-3 py-1 font-display text-sm uppercase text-gold">{tastingStatus(state) || "…"}</span>
           </Link>
         </div>
 
         <footer className="mt-10 flex flex-wrap items-center justify-center gap-6 text-sm uppercase tracking-wider text-cream/50">
           <Link href="/tasting/screen" className="hover:text-gold">
-            📺 Storskjerm
+            Storskjerm
           </Link>
           <Link href="/admin" className="hover:text-gold">
-            🔐 Admin
+            Admin
           </Link>
         </footer>
       </div>

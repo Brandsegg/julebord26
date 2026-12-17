@@ -57,7 +57,7 @@ export function SettingsTab({ state, refresh }: TabProps) {
               busy={busy === "sound"}
               onClick={() => void act("sound", "settings.update", { soundEnabled: !s.soundEnabled })}
             >
-              {s.soundEnabled ? "🔇 Slå av lyden for alle" : "🔊 Slå på lyden for alle"}
+              {s.soundEnabled ? "Slå av lyden for alle" : "Slå på lyden for alle"}
             </Button>
             <span className="text-cream/70">For hele festen: {s.soundEnabled ? "på" : "av"}</span>
           </div>
@@ -77,23 +77,23 @@ export function SettingsTab({ state, refresh }: TabProps) {
 
       <ErrorNote onClose={() => setError(null)}>{error}</ErrorNote>
 
-      <Section title="Faresone">
+      <Section title="Nullstilling">
         <div className="grid gap-4 lg:grid-cols-3">
           <ResetBox
             title="Nullstill smakingen"
-            description="Sletter alle karakterer og setter alle runder tilbake til «ikke startet». Deltakere, akevitter og hemmelig nisse blir værende."
+            description="Sletter alle karakterer og setter alle runder tilbake til «ikke startet». Deltakere, akevitter og Secret Santa blir værende."
             action="reset.tasting"
             refresh={refresh}
           />
           <ResetBox
-            title="Nullstill hemmelig nisse"
+            title="Nullstill Secret Santa"
             description="Sletter alle spinn og resultater. Deltakerne og avkrysningene blir værende. Smakingen påvirkes ikke."
             action="reset.secretSanta"
             refresh={refresh}
           />
           <ResetBox
             title="Nullstill alt"
-            description="Sletter ALLE deltakere, akevitter, karakterer og nisseresultater, og åpner påmeldingen igjen. Navn og dato på arrangementet blir værende."
+            description="Sletter ALLE deltakere, akevitter, karakterer og Secret Santa-resultater, og åpner påmeldingen igjen. Navn og dato på arrangementet blir værende."
             action="reset.all"
             refresh={refresh}
           />

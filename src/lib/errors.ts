@@ -18,7 +18,7 @@ const DB_ERRORS: Record<string, [number, string]> = {
   INVALID_SCORE: [400, "Velg en karakter fra 1 til 10."],
   NOT_REGISTERED: [403, "Denne mobilen er ikke påmeldt. Bli med på smakingen først."],
   AQUAVIT_NOT_FOUND: [404, "Den akevitten finnes ikke lenger."],
-  ROUND_NOT_OPEN: [409, "Runden er stengt, så det går ikke an å stemme mer. Beklager!"],
+  ROUND_NOT_OPEN: [409, "Runden er stengt, så det går ikke an å stemme mer."],
   TASTING_NOT_IN_PROGRESS: [409, "Smakingen har ikke startet (eller er allerede ferdig)."],
   ROUND_ALREADY_OPEN: [409, "En annen runde er allerede åpen. Steng den først."],
   NO_ROUNDS_LEFT: [409, "Alle akevittene er smakt."],
@@ -27,7 +27,7 @@ const DB_ERRORS: Record<string, [number, string]> = {
 
 /** Unique constraints → messages. */
 const CONSTRAINTS: Record<string, [number, string]> = {
-  attendees_name_unique: [409, "Noen har allerede det navnet. Legg til en forbokstav eller et kallenavn!"],
+  attendees_name_unique: [409, "Noen har allerede det navnet. Prøv med etternavn eller et kallenavn."],
   attendees_device_unique: [409, "Denne mobilen er allerede påmeldt."],
   aquavits_one_open_round: [409, "En annen runde er allerede åpen. Steng den først."],
   secret_santa_one_pending: [409, "Et spinn venter allerede på å bli bekreftet."],

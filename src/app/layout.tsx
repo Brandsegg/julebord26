@@ -8,7 +8,7 @@ const rubik = Rubik({ subsets: ["latin"], variable: "--font-rubik", display: "sw
 
 export const metadata: Metadata = {
   title: "Julebord 2026",
-  description: "Hjul for hemmelig nisse og den store akevittsmakingen.",
+  description: "Secret Santa og akevittsmaking.",
   robots: { index: false, follow: false },
 };
 

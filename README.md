@@ -1,9 +1,9 @@
-# 🎄 Christmas Party 2026
+# Christmas Party 2026
 
 A small party web app for ~10–15 people with two separate activities:
 
-- **🎁 Secret Santa:** a big animated roulette wheel that picks who draws the first present.
-- **🥃 Aquavit tasting:** guests scan a QR code, score each aquavit 1–10 on their phone, and the TV shows live averages, comments, a final leaderboard and (funny) statistics. Exports a PDF report.
+- **Secret Santa:** a big animated roulette wheel that picks who draws the first present.
+- **Aquavit tasting:** guests scan a QR code, score each aquavit 1–10 on their phone, and the TV shows live averages, comments, a final leaderboard and (funny) statistics. Exports a PDF report.
 
 **Live:** https://julebord26-nine.vercel.app · Admin: `/admin` · TV: `/tasting/screen`
 

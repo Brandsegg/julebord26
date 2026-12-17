@@ -190,7 +190,7 @@ export async function buildReportPdf(data: PartyData): Promise<Uint8Array> {
   if (serious.length) awardLines(w, serious);
   else w.text("For få karakterer til å lage pålitelig statistikk.", { font: italic, color: MUTED });
 
-  w.heading("Priser (de morsomme)");
+  w.heading("Priser");
   if (funny.length) awardLines(w, funny);
   else w.text("For få karakterer til å dele ut priser.", { font: italic, color: MUTED });
 
@@ -203,7 +203,7 @@ export async function buildReportPdf(data: PartyData): Promise<Uint8Array> {
         { label: "Navn", width: WIDTH - 80 - 100 - 110 },
         { label: "Karakterer", width: 80, align: "right" },
         { label: "Snitt gitt", width: 100, align: "right" },
-        { label: "Hemmelig nisse", width: 110, align: "right" },
+        { label: "Secret Santa", width: 110, align: "right" },
       ],
       data.attendees.map((a) => {
         const mine = data.ratings.filter((r) => r.attendee_id === a.id);
@@ -237,7 +237,7 @@ export async function buildReportPdf(data: PartyData): Promise<Uint8Array> {
   // ── Secret Santa ─────────────────────────────────────────────────────────
   const confirmed = data.draws.filter((d) => d.status === "confirmed").reverse();
   if (confirmed.length) {
-    w.heading("Hemmelig nisse");
+    w.heading("Secret Santa");
     for (const d of confirmed) {
       const when = d.decided_at
         ? new Date(d.decided_at).toLocaleTimeString("nb-NO", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Oslo" })

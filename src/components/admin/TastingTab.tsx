@@ -24,7 +24,7 @@ export function TastingTab({ state, refresh }: TabProps) {
   return (
     <div className="flex flex-col gap-6">
       <Section
-        title="Styring av smakingen"
+        title="Smaking"
         aside={
           <span className="flex items-center gap-2">
             {s.tastingStatus === "setup" ? <Tag tone="dim">Oppsett</Tag> : s.tastingStatus === "in_progress" ? <Tag tone="pine">Pågår</Tag> : <Tag>Ferdig</Tag>}
@@ -37,20 +37,20 @@ export function TastingTab({ state, refresh }: TabProps) {
         {s.tastingStatus === "setup" ? (
           <div className="flex flex-col gap-4">
             <ul className="flex flex-col gap-1 text-lg">
-              <li>{state.attendees.length > 0 ? "✅" : "⬜"} {state.attendees.length} påmeldt</li>
+              <li>{state.attendees.length > 0 ? "✓" : "○"} {state.attendees.length} påmeldt</li>
               <li>
-                {!s.registrationOpen ? "✅ Påmeldingen er låst" : "⬜ Lås påmeldingen først"}
+                {!s.registrationOpen ? "✓ Påmeldingen er låst" : "○ Lås påmeldingen først"}
                 {s.registrationOpen ? (
                   <Button size="sm" variant="wine" className="ml-3" busy={busy === "lock"} onClick={() => void act("lock", "registration.set", { open: false })}>
-                    🔒 Lås nå
+                    Lås nå
                   </Button>
                 ) : null}
               </li>
-              <li>{aquavits.length > 0 ? "✅" : "⬜"} {aquavits.length} akevitter klare</li>
+              <li>{aquavits.length > 0 ? "✓" : "○"} {aquavits.length} akevitter klare</li>
             </ul>
             <div>
               <Button size="xl" disabled={!ready} busy={busy === "start"} onClick={() => void act("start", "tasting.start")}>
-                🥃 Start smakingen
+                Start smakingen
               </Button>
             </div>
             <p className="text-sm text-cream/60">Ingen runde åpnes når du starter. Du åpner hver akevitt selv.</p>
@@ -78,7 +78,7 @@ export function TastingTab({ state, refresh }: TabProps) {
                     busy={busy === "close"}
                     onConfirm={() => void act("close", "tasting.close", { aquavitId: open.id })}
                   >
-                    ⏹ Steng runden
+                    Steng runden
                   </ConfirmButton>
                 </div>
               </div>
@@ -94,17 +94,17 @@ export function TastingTab({ state, refresh }: TabProps) {
                       })
                     }
                   >
-                    ▶ Åpne nr. {next.position}: {next.name}
+                    Åpne nr. {next.position}: {next.name}
                   </Button>
                 ) : (
                   <ConfirmButton
                     variant="gold"
                     size="xl"
-                    confirmLabel="Vis topplisten!"
+                    confirmLabel="Vis topplisten"
                     busy={busy === "finish"}
                     onConfirm={() => void act("finish", "tasting.finish")}
                   >
-                    🏆 Avslutt og vis topplisten
+                    Avslutt og vis topplisten
                   </ConfirmButton>
                 )}
                 {lastClosed ? (
@@ -117,10 +117,10 @@ export function TastingTab({ state, refresh }: TabProps) {
           </div>
         ) : (
           <div className="flex flex-col gap-3">
-            <p className="text-lg">Topplisten og prisene vises på storskjermen. 🎉</p>
+            <p className="text-lg">Topplisten og prisene vises på storskjermen.</p>
             <div className="flex flex-wrap gap-3">
               <a href="/api/admin/report" className={buttonClass("gold", "lg")}>
-                📄 Last ned PDF-rapport
+                Last ned PDF-rapport
               </a>
               <ConfirmButton confirmLabel="Ja, gjenåpne" busy={busy === "unfinish"} onConfirm={() => void act("unfinish", "tasting.unfinish")}>
                 ↺ Gjenåpne smakingen
@@ -133,10 +133,10 @@ export function TastingTab({ state, refresh }: TabProps) {
         </div>
         <div className="mt-4 flex flex-wrap gap-3">
           <Link href="/tasting/screen" className={buttonClass("ghost", "sm")}>
-            📺 Storskjerm
+            Storskjerm
           </Link>
           <Link href="/tasting/vote" className={buttonClass("ghost", "sm")}>
-            📱 Stemmeside
+            Stemmeside
           </Link>
         </div>
       </Section>
@@ -170,7 +170,7 @@ export function TastingTab({ state, refresh }: TabProps) {
           title="Resultater (bare for admin)"
           aside={
             <a href="/api/admin/report" className={buttonClass("gold", "sm")}>
-              📄 Eksporter PDF
+              Eksporter PDF
             </a>
           }
         >
@@ -186,7 +186,7 @@ export function TastingTab({ state, refresh }: TabProps) {
 
       <ResetBox
         title="Nullstill smakingen"
-        description="Sletter alle karakterer og setter alle runder tilbake til «ikke startet». Deltakere, akevitter og hemmelig nisse blir værende."
+        description="Sletter alle karakterer og setter alle runder tilbake til «ikke startet». Deltakere, akevitter og Secret Santa blir værende."
         action="reset.tasting"
         refresh={refresh}
       />

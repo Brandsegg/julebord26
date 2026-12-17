@@ -121,7 +121,6 @@ export type AwardCategory = "serious" | "funny";
 export interface Award {
   key: string;
   category: AwardCategory;
-  emoji: string;
   title: string;
   /** One or more names (several when tied). */
   winners: string[];

@@ -107,7 +107,7 @@ function AquavitForm({
             }}
           />
           <Button size="sm" variant="ghost" busy={uploading} onClick={() => fileRef.current?.click()}>
-            📷 {v.imageUrl ? "Bytt bilde" : "Legg til bilde"}
+            {v.imageUrl ? "Bytt bilde" : "Legg til bilde"}
           </Button>
           <input
             value={v.imageUrl}
@@ -181,7 +181,7 @@ function AquavitRow({
       ) : (
         <div className="flex flex-wrap items-center gap-3">
           <span className="w-8 font-display text-2xl text-gold">{index + 1}</span>
-          {aquavit.imageUrl ? <img src={aquavit.imageUrl} alt="" className="h-12 w-12 bg-coal object-contain" /> : <span className="text-3xl">🍾</span>}
+          {aquavit.imageUrl ? <img src={aquavit.imageUrl} alt="" className="h-12 w-12 bg-coal object-contain" /> : null}
           <div className="min-w-0 flex-1">
             <p className="font-display text-lg uppercase">{aquavit.name}</p>
             {aquavit.description ? <p className="truncate text-sm text-cream/60">{aquavit.description}</p> : null}
@@ -232,7 +232,7 @@ export function AquavitsTab({ state, refresh }: TabProps) {
       {!finished ? (
         <Section title="Fra Vinmonopolet">
           <p className="mb-3 text-sm text-cream/60">
-            Årets akevitter med faktaark: bilde, alkohol, pris, lukt, smak, lagring og mer. Det vises som en presentasjon på storskjermen og på mobilene når runden åpnes.
+            Årets akevitter, med bilde og info fra Vinmonopolet. Infoen vises på storskjermen og på mobilene når runden åpnes.
           </p>
           <ul className="grid gap-2 md:grid-cols-3">
             {AQUAVIT_CATALOG.map((c) => (

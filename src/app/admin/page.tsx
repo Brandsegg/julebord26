@@ -12,11 +12,11 @@ import { play } from "@/lib/client/sound";
 import { useParty } from "@/lib/client/useParty";
 
 const TABS = [
-  { id: "tasting", label: "🥃 Smaking" },
-  { id: "aquavits", label: "🍾 Akevitter" },
-  { id: "attendees", label: "👥 Deltakere" },
-  { id: "santa", label: "🎁 Hemmelig nisse" },
-  { id: "settings", label: "⚙️ Innstillinger" },
+  { id: "tasting", label: "Smaking" },
+  { id: "aquavits", label: "Akevitter" },
+  { id: "attendees", label: "Deltakere" },
+  { id: "santa", label: "Secret Santa" },
+  { id: "settings", label: "Innstillinger" },
 ] as const;
 type TabId = (typeof TABS)[number]["id"];
 
@@ -53,7 +53,7 @@ function PinPad({ onSuccess }: { onSuccess: () => Promise<void> }) {
   return (
     <div className="mx-auto flex max-w-sm flex-col items-center gap-6 px-5 pt-6 pb-12">
       <h1 className="text-center font-display text-5xl uppercase leading-none">
-        Nissens <span className="text-gold">kontor</span>
+        <span className="text-gold">Admin</span>
       </h1>
       <p className="text-cream/70">Skriv inn PIN-koden på fire siffer.</p>
       <div className={`flex gap-3 ${error ? "animate-shake" : ""}`} aria-live="polite">
@@ -75,7 +75,7 @@ function PinPad({ onSuccess }: { onSuccess: () => Promise<void> }) {
         <button type="button" onClick={() => press("0")} className="h-16 bg-coal font-display text-3xl hover:bg-ash active:scale-95">
           0
         </button>
-        <span className="flex h-16 items-center justify-center text-2xl">{busy ? <span className="animate-spin">✻</span> : "🎅"}</span>
+        <span className="flex h-16 items-center justify-center text-2xl">{busy ? <span className="animate-spin">✻</span> : null}</span>
       </div>
       <ErrorNote>{error}</ErrorNote>
     </div>

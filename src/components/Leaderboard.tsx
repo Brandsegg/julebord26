@@ -9,15 +9,12 @@ import type { LeaderboardEntry } from "@/lib/types";
  */
 export function Leaderboard({ entries, revealed, big = false }: { entries: LeaderboardEntry[]; revealed?: number; big?: boolean }) {
   const shownFrom = revealed === undefined ? 0 : Math.max(0, entries.length - revealed);
-  const rated = entries.filter((e) => e.average !== null);
-  const lastRank = rated.length > 2 ? rated[rated.length - 1].rank : null;
 
   return (
     <ol className={`flex flex-col ${big ? "gap-[0.8vh]" : "gap-1.5"}`}>
       {entries.map((e, i) => {
         const visible = i >= shownFrom;
         const first = e.rank === 1;
-        const last = e.rank !== null && e.rank === lastRank && !first;
         return (
           <li
             key={e.aquavitId}
@@ -38,7 +35,6 @@ export function Leaderboard({ entries, revealed, big = false }: { entries: Leade
               {e.rank === null ? "–" : `${e.rank}${e.tied ? "=" : ""}`}
             </span>
             <span className={`relative min-w-0 truncate font-display uppercase ${big ? "text-[3.2vh]" : "text-lg"}`}>
-              {first ? "👑 " : last ? "🪦 " : ""}
               {e.name}
             </span>
             <span className="relative text-right">

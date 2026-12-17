@@ -149,7 +149,6 @@ export function computeAwards(attendees: StatAttendee[], aquavits: StatAquavit[]
       awards.push({
         key: "most-popular",
         category: "serious",
-        emoji: "🏆",
         title: "Mest populære akevitt",
         winners: top.winners.map((w) => w.name),
         value: `${fmt(top.best, 2)} / 10`,
@@ -158,7 +157,6 @@ export function computeAwards(attendees: StatAttendee[], aquavits: StatAquavit[]
       awards.push({
         key: "worst-rated",
         category: "serious",
-        emoji: "🪦",
         title: "Minst populære akevitt",
         winners: bottom.winners.map((w) => w.name),
         value: `${fmt(bottom.best, 2)} / 10`,
@@ -177,11 +175,10 @@ export function computeAwards(attendees: StatAttendee[], aquavits: StatAquavit[]
     awards.push({
       key: "most-controversial",
       category: "serious",
-      emoji: "🌶️",
       title: "Mest omstridte akevitt",
       winners: w.map((x) => x.name),
       value: `±${fmt(controversial.best, 2)} poeng`,
-      detail: `Størst sprik i meningene (standardavvik). Karakterene gikk ${w
+      detail: `Den folk var mest uenige om. Karakterene gikk ${w
         .map((x) => range(Math.min(...x.scores), Math.max(...x.scores)))
         .join(" og ")}.`,
     });
@@ -207,11 +204,10 @@ export function computeAwards(attendees: StatAttendee[], aquavits: StatAquavit[]
       awards.push({
         key: "most-generous",
         category: "funny",
-        emoji: "🎅",
         title: "Rausest med poengene",
         winners: generous.winners.map((w) => w.name),
         value: `${signed(generous.best)} poeng`,
-        detail: "Ga i snitt så mye høyere karakter enn resten av gjengen på de samme akevittene. Elsker alt. Kanskje allerede litt brisen.",
+        detail: "Ga i snitt høyere karakterer enn de andre på de samme akevittene.",
       });
     }
     const harsh = pickBest(raters, (r) => r.bias, (a, b) => a < b)!;
@@ -219,11 +215,10 @@ export function computeAwards(attendees: StatAttendee[], aquavits: StatAquavit[]
       awards.push({
         key: "harshest-critic",
         category: "funny",
-        emoji: "🧐",
         title: "Strengeste kritiker",
         winners: harsh.winners.map((w) => w.name),
         value: `${signed(harsh.best)} poeng`,
-        detail: "Ga i snitt så mye lavere karakter enn resten av gjengen på de samme akevittene. Ingenting er godt nok.",
+        detail: "Ga i snitt lavere karakterer enn de andre på de samme akevittene.",
       });
     }
   }
@@ -252,11 +247,10 @@ export function computeAwards(attendees: StatAttendee[], aquavits: StatAquavit[]
     awards.push({
       key: "biggest-disagreement",
       category: "funny",
-      emoji: "🥊",
       title: "Mest uenige",
       winners: fighters.winners.map((p) => p.names),
       value: `${fmt(fighters.best)} poeng fra hverandre`,
-      detail: "De to som i snitt var mest uenige om akevittene begge smakte. La dem aldri velge restaurant sammen.",
+      detail: "Var mest uenige om akevittene de begge smakte.",
     });
   }
   const soulmates = pickBest(pairs, (p) => p.diff, (a, b) => a < b);
@@ -264,11 +258,10 @@ export function computeAwards(attendees: StatAttendee[], aquavits: StatAquavit[]
     awards.push({
       key: "taste-twins",
       category: "funny",
-      emoji: "💞",
       title: "Smakstvillinger",
       winners: soulmates.winners.map((p) => p.names),
       value: `${fmt(soulmates.best)} poeng fra hverandre`,
-      detail: "Paret som i snitt lå nærmest hverandre. Mistenkelig samkjørte.",
+      detail: "Ga nesten de samme karakterene.",
     });
   }
 
@@ -284,11 +277,10 @@ export function computeAwards(attendees: StatAttendee[], aquavits: StatAquavit[]
       awards.push({
         key: "fence-sitter",
         category: "funny",
-        emoji: "🪵",
         title: "Gjerdesitteren",
         winners: fence.winners.map((s) => s.name),
         value: `±${fmt(fence.best, 2)} poeng`,
-        detail: `Minst sprik i egne karakterer (${fence.winners.map((s) => range(s.min, s.max)).join(" og ")}). Tar aldri stilling.`,
+        detail: `Ga omtrent samme karakter til alt (${fence.winners.map((s) => range(s.min, s.max)).join(" og ")}).`,
       });
     }
   }
@@ -306,11 +298,10 @@ export function computeAwards(attendees: StatAttendee[], aquavits: StatAquavit[]
     awards.push({
       key: "chatterbox",
       category: "funny",
-      emoji: "🗣️",
       title: "Skravlebøtta",
       winners: chatter.winners.map((t) => t.name),
       value: plural(chatter.best, "kommentar", "kommentarer"),
-      detail: "Skrev flest smaksnotater. Hemingway med snapsglass.",
+      detail: "Skrev flest kommentarer.",
     });
   }
 

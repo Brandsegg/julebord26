@@ -84,7 +84,7 @@ export function AquavitPresentation({
             Akevitt {aquavit.position} av {total} · smakes nå
           </span>
           <span className="font-display text-[2.4vh] uppercase text-cream/70 tabular-nums">
-            🗳️ {votes} / {voters} har stemt
+            {votes} / {voters} har stemt
           </span>
         </div>
 
@@ -105,9 +105,9 @@ export function AquavitPresentation({
 
         <div className="grid grid-cols-3 gap-[1.2vw] animate-rise" style={step(2)}>
           {[
-            { label: "👁️ Farge", text: facts.color },
-            { label: "👃 Lukt", text: facts.smell },
-            { label: "👅 Smak", text: facts.taste },
+            { label: "Farge", text: facts.color },
+            { label: "Lukt", text: facts.smell },
+            { label: "Smak", text: facts.taste },
           ].map((n) => (
             <div key={n.label} className="border-l-4 border-wine pl-[1vw]">
               <p className="font-display text-[1.9vh] uppercase tracking-wider text-candy">{n.label}</p>
