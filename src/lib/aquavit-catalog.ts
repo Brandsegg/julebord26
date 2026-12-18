@@ -134,9 +134,23 @@ export const DRINKS: DrinkInfo[] = [
     key: "aepler-og-akevitt",
     name: "Æpler og akevitt",
     match: ["æpler", "akevitt"],
-    tagline: "",
-    ingredients: [],
-    steps: [],
+    tagline: "En hel liter Gammel Opland, med eple, honning og kanel",
+    ingredients: [
+      "1 liter Gammel Opland",
+      "Uklar eplejuice",
+      "Hjemmelaget honningsirup",
+      "Sitron",
+      "Kanel",
+      "Epler",
+      "Kullsyrevann",
+      "Is",
+    ],
+    steps: [
+      "Bland akevitten med eplejuice, honningsirup, sitron og kanel.",
+      "Ha i epler.",
+      "Fyll på med kullsyrevann.",
+      "Server med is.",
+    ],
   },
 ];
 
