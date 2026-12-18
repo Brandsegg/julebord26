@@ -134,23 +134,12 @@ export const DRINKS: DrinkInfo[] = [
     key: "aepler-og-akevitt",
     name: "Æpler og akevitt",
     match: ["æpler", "akevitt"],
-    tagline: "En hel liter Gammel Opland, med eple, honning og kanel",
-    ingredients: [
-      "1 liter Gammel Opland",
-      "Uklar eplejuice",
-      "Hjemmelaget honningsirup",
-      "Sitron",
-      "Kanel",
-      "Epler",
-      "Kullsyrevann",
-      "Is",
-    ],
-    steps: [
-      "Bland akevitten med eplejuice, honningsirup, sitron og kanel.",
-      "Ha i epler.",
-      "Fyll på med kullsyrevann.",
-      "Server med is.",
-    ],
+    tagline: "",
+    ingredients: ["Gammel Opland", "Uklar eplejuice", "Hjemmelaget honningsirup", "Sitron", "Kanel", "Epler", "Kullsyrevann", "Is"],
+    story:
+      "En hel liter Gammel Opland, rørt sammen med uklar eplejuice, hjemmelaget honningsirup, sitron og kanel. Epler oppi, kullsyre på toppen, servert på is.",
+    quote: "Den er ikke vond, men den er ikke sånn veldig god heller",
+    images: ["/drinks/gammel-opland.jpg", "/drinks/epler.jpg"],
   },
 ];
 

@@ -68,7 +68,12 @@ export interface DrinkInfo {
   match: string[];
   tagline: string;
   ingredients: string[];
-  steps: string[];
+  /** A short, punchy line about how it was made. */
+  story: string;
+  /** Verdict, shown as a quote. */
+  quote: string | null;
+  /** Photos under /public. */
+  images: string[];
 }
 
 export interface AquavitDTO {
